@@ -31,5 +31,5 @@ Installing: copy `TrueNorth.apk` to the phone, open it, and allow "Install unkno
 
 ## Credits
 - **Created by [SKIrf26](https://github.com/SKIrf26)**: concept, feature direction and design (voice guidance, themes, and what the app should be).
-- Built with Claude (Anthropic) from SKIrf26's prompts.
+- Built with Claude (Anthropic) from SKIrf26's prompts. Feel free to customize at will, I just needed a compass app for testing and couldn't find a good free one.
 - Fonts: Rajdhani, JetBrains Mono, B612 / B612 Mono (Airbus), Orbitron, Cinzel, all under the SIL Open Font License. Sun and moon math adapted from SunCalc by Vladimir Agafonkin (BSD).
