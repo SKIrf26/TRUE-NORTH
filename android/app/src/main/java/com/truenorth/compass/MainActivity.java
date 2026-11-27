@@ -14,6 +14,11 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.location.GnssStatus;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -66,6 +71,14 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
 
     private GnssStatus.Callback gnssCb;
 
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private AudioManager am;
+    private AudioFocusRequest focusReq;
+    private static final AudioAttributes NAV_AUDIO = new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -109,6 +122,50 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             };
         }
         if (!hasLocPerm()) askLocPerm();
+        initTts();
+    }
+
+    // ---------- voice guidance ----------
+    private void initTts() {
+        am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        tts = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS) return;
+            int r = tts.setLanguage(Locale.getDefault());
+            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) tts.setLanguage(Locale.US);
+            tts.setAudioAttributes(NAV_AUDIO);
+            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String id) { }
+                @Override public void onDone(String id) { releaseFocus(); }
+                @Override public void onError(String id) { releaseFocus(); }
+            });
+            ttsReady = true;
+        });
+    }
+
+    private void speakNow(String text) {
+        if (!ttsReady || text == null || text.isEmpty()) return;
+        // Duck music/podcasts while speaking.
+        if (Build.VERSION.SDK_INT >= 26) {
+            focusReq = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(NAV_AUDIO).build();
+            am.requestAudioFocus(focusReq);
+        } else {
+            am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+        }
+        Bundle p = new Bundle();
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, p, "tn" + System.nanoTime());
+    }
+
+    private void releaseFocus() {
+        if (am == null) return;
+        if (Build.VERSION.SDK_INT >= 26) { if (focusReq != null) am.abandonAudioFocusRequest(focusReq); }
+        else am.abandonAudioFocus(null);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tts != null) { tts.stop(); tts.shutdown(); }
+        super.onDestroy();
     }
 
     // ---------- lifecycle ----------
@@ -309,6 +366,12 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
 
     class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
+
+        @JavascriptInterface public boolean canSpeak() { return ttsReady; }
+
+        @JavascriptInterface public void speak(final String text) { ui.post(() -> speakNow(text)); }
+
+        @JavascriptInterface public void stopSpeaking() { ui.post(() -> { if (tts != null) tts.stop(); releaseFocus(); }); }
 
         @JavascriptInterface public void requestPermission() {
             ui.post(() -> { if (hasLocPerm()) pushPermission(); else askLocPerm(); });

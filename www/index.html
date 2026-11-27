@@ -77,7 +77,11 @@ html.night .btn.pri{color:#000}
 .navcard{display:none;margin-top:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--cy) 12%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--cy) 40%,transparent);border-radius:16px;padding:12px 14px}
 .navcard.on{display:block}
 .navcard .t{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.06em;color:var(--cy);text-transform:uppercase;font-size:13px}
-.navcard .t button{margin-left:auto;color:var(--dim);font-size:13px;padding:4px}
+.navcard .t button{color:var(--dim);font-size:13px;padding:4px}
+.navcard .t #navStop{margin-left:4px}
+.spk{margin-left:auto;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 10px!important;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.spk svg{width:18px;height:18px}.spk.on{color:var(--cy)!important;border-color:color-mix(in srgb,var(--cy) 55%,transparent)}
+.hdg{cursor:pointer}
 .navgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .navgrid .v{font:600 22px/1.1 var(--mono);white-space:nowrap}
 .navgrid .k{font-size:11px;color:var(--dim);letter-spacing:.1em;font-weight:700;text-transform:uppercase}
@@ -188,7 +192,7 @@ label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;color:
   </div>
   <div class="dial-wrap" id="dialWrap"><canvas id="dial"></canvas></div>
   <div class="navcard" id="navCard">
-    <div class="t"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 9-3 2-3-2z"/><path d="M12 22l-3-9 3-2 3 2z" opacity=".4"/></svg><span id="navName">Waypoint</span><button id="navStop">Stop ✕</button></div>
+    <div class="t"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 9-3 2-3-2z"/><path d="M12 22l-3-9 3-2 3 2z" opacity=".4"/></svg><span id="navName">Waypoint</span><button class="spk" id="spkBtn" aria-label="Voice guidance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="spkWaves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span id="spkTxt">Voice</span></button><button id="navStop">Stop ✕</button></div>
     <div class="navgrid">
       <div><div class="k">Distance</div><div class="v" id="navDist">--</div></div>
       <div><div class="k">Bearing</div><div class="v" id="navBrg">--</div></div>
@@ -323,6 +327,7 @@ label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;color:
   <div class="set" style="flex-wrap:wrap"><div class="lbl"><b>Coordinates</b></div><div class="seg" data-k="fmt"><button data-o="DD">DD</button><button data-o="DDM">DDM</button><button data-o="DMS">DMS</button><button data-o="UTM">UTM</button><button data-o="MGRS">MGRS</button></div></div>
   <div class="set"><div class="lbl"><b>Needle smoothing</b><span>Higher is steadier, slower</span></div><div class="seg" data-k="smooth"><button data-o="low">Low</button><button data-o="med">Med</button><button data-o="high">High</button></div></div>
   <div class="set"><div class="lbl"><b>Night mode</b><span>Red-only display, saves night vision</span></div><button class="tog" data-t="night" aria-label="Night mode"></button></div>
+  <div class="set"><div class="lbl"><b>Voice guidance</b><span>Spoken distance, turns and arrival while navigating. Tap the heading to hear it.</span></div><button class="tog" data-t="voice" aria-label="Voice guidance"></button></div>
   <div class="set"><div class="lbl"><b>Keep screen on</b></div><button class="tog" data-t="keepOn" aria-label="Keep screen on"></button></div>
   <div class="set"><div class="lbl"><b>Haptic ticks</b><span>Buzz when passing N, E, S, W</span></div><button class="tog" data-t="haptic" aria-label="Haptic ticks"></button></div>
   <div class="set" style="flex-wrap:wrap"><div class="lbl"><b>Manual declination</b><span id="declHelp">Only used when automatic value is unavailable. East +, west −.</span></div><input type="number" id="declIn" step="0.1" placeholder="auto" style="width:110px"></div>
@@ -368,7 +373,7 @@ const store = {
 };
 
 // ---------- settings ----------
-const S = Object.assign({ north:'true', units:'metric', fmt:'DD', smooth:'med', night:false, keepOn:false, haptic:false, decl:null, qnh:1013.25 }, store.get('settings', {}));
+const S = Object.assign({ north:'true', units:'metric', fmt:'DD', smooth:'med', night:false, keepOn:false, haptic:false, voice:true, decl:null, qnh:1013.25 }, store.get('settings', {}));
 const saveS = () => store.set('settings', S);
 
 // ---------- state ----------
@@ -1178,6 +1183,7 @@ function syncSettings() {
   if (AND) AND.keepScreenOn(!!S.keepOn);
   else if (S.keepOn && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => wakeLock = l).catch(() => {});
   else if (wakeLock) { wakeLock.release(); wakeLock = null; }
+  if ($('spkBtn')) renderSpk();
   $('declIn').value = S.decl ?? '';
   $('qnhIn').value = S.qnh != 1013.25 ? S.qnh : '';
   $('declHelp').textContent = st.decl != null ? 'Automatic: ' + Math.abs(st.decl).toFixed(1) + '°' + (st.decl >= 0 ? 'E' : 'W') + ' from the World Magnetic Model.' : 'Only used when automatic value is unavailable. East +, west −.';
@@ -1218,7 +1224,80 @@ setInterval(() => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) store.set('trip', trip); });
 window.addEventListener('resize', () => { cardKey = ''; renderAll(); });
 
-window.__t = { toUTM, toMGRS, parseCoord, coordLines, SUN, distance, bearing };
+// ---------- voice guidance ----------
+const VO = { id: null, mi: 0, arrived: false, offSince: 0, lastOff: 0, offAlerted: false };
+const MILES = { metric: [5000, 2000, 1000, 500, 200, 100, 50], imperial: [8046.72, 3218.69, 1609.34, 804.67, 304.8, 152.4, 60.96], nautical: [9260, 3704, 1852, 926, 200, 100, 50] };
+function say(text) {
+  if (!text) return;
+  if (AND && AND.speak) { AND.speak(text); return; }
+  if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1; speechSynthesis.speak(u); }
+}
+function sayDist(m) {
+  const n = (v, d) => String(+v.toFixed(d));
+  if (U() === 'imperial') { const mi = m / 1609.344; if (mi >= 0.25) return n(mi, mi < 10 ? 1 : 0) + (mi === 1 ? ' mile' : ' miles'); const ft = Math.max(50, Math.round(m * 3.28084 / 50) * 50); return ft + ' feet'; }
+  if (U() === 'nautical') { const nm = m / 1852; if (nm >= 0.25) return n(nm, nm < 10 ? 1 : 0) + ' nautical miles'; }
+  if (m >= 1000) return n(m / 1000, m < 10000 ? 1 : 0) + ' kilometers';
+  return Math.max(10, Math.round(m / 10) * 10) + ' meters';
+}
+function sayDir(off) {
+  const a = Math.abs(off), side = off > 0 ? 'right' : 'left';
+  const clock = Math.round(wrap360(off) / 30) % 12 || 12;
+  if (a < 12) return 'straight ahead';
+  if (a > 155) return 'behind you, turn around';
+  return (a < 35 ? 'slightly ' + side : 'turn ' + side + ' ' + Math.round(a / 5) * 5 + ' degrees') + ', at ' + clock + " o'clock";
+}
+function navRef() { // heading to judge turns: GPS course when moving (phone may be in a pocket), else compass
+  const l = st.loc;
+  if (l && l.spd > 1.0 && l.crs != null && Date.now() - l.t < 5000) return { h: refAz(l.crs), moving: true };
+  const h = dispHeading(); return h == null ? null : { h, moving: false };
+}
+function navStatusText() {
+  const tg = targetInfo(); if (!tg) return st.target ? 'Waiting for GPS to navigate to ' + st.target.name : '';
+  if (tg.dist <= 15) return 'You are at ' + st.target.name + '.';
+  const r = navRef(), b = refAz(tg.brgTrue);
+  let t = st.target.name + ', ' + sayDist(tg.dist);
+  t += r ? ', ' + sayDir(wrap180(b - r.h)) : ', bearing ' + Math.round(b) + ' degrees ' + cardinalSpoken(b);
+  return t + '.';
+}
+const CW = { N: 'north', S: 'south', E: 'east', W: 'west' };
+function cardinalSpoken(a) { const c = cardinal(a); const w = [...c].map(x => CW[x]); return c.length === 3 ? w[0] + ' ' + w[1] + w[2] : w.join(''); }
+function voiceTick() {
+  if (!S.voice || !st.target) { VO.id = st.target ? VO.id : null; return; }
+  const tg = targetInfo();
+  if (VO.id !== st.target.id) {
+    if (!tg) return; // announce once we have a fix
+    VO.id = st.target.id; VO.arrived = false; VO.offSince = 0; VO.offAlerted = false; VO.lastOff = Date.now();
+    const L = MILES[U()]; VO.mi = 0; while (VO.mi < L.length && L[VO.mi] >= tg.dist) VO.mi++;
+    say('Navigating to ' + navStatusText());
+    return;
+  }
+  if (!tg) return;
+  const acc = st.loc.acc > 0 ? st.loc.acc : 10, radius = Math.max(15, Math.min(40, acc * 1.5));
+  if (tg.dist <= radius) { if (!VO.arrived) { VO.arrived = true; say('You have arrived at ' + st.target.name + '.'); } return; }
+  if (VO.arrived && tg.dist > radius * 3) VO.arrived = false;
+  const L = MILES[U()]; let crossed = false;
+  while (VO.mi < L.length && tg.dist <= L[VO.mi]) { VO.mi++; crossed = true; }
+  const r = navRef(), off = r ? wrap180(refAz(tg.brgTrue) - r.h) : 0;
+  if (crossed) { say(sayDist(tg.dist) + ' to ' + st.target.name + (r ? ', ' + sayDir(off) : '') + '.'); return; }
+  if (!r || !r.moving) { VO.offSince = 0; return; } // only judge course while walking/driving
+  const now = Date.now();
+  if (Math.abs(off) > 40) {
+    if (!VO.offSince) VO.offSince = now;
+    if (now - VO.offSince > 4000 && now - VO.lastOff > 20000) { say('Off course. ' + sayDir(off) + '.'); VO.lastOff = now; VO.offAlerted = true; }
+  } else if (Math.abs(off) < 15) {
+    VO.offSince = 0;
+    if (VO.offAlerted) { VO.offAlerted = false; say('On course.'); }
+  }
+}
+setInterval(voiceTick, 1000);
+function renderSpk() { $('spkBtn').classList.toggle('on', !!S.voice); $('spkTxt').textContent = S.voice ? 'Voice on' : 'Voice off'; $('spkWaves').style.display = S.voice ? '' : 'none'; }
+$('spkBtn').onclick = () => {
+  S.voice = !S.voice; saveS(); syncSettings();
+  if (S.voice) { VO.id = st.target ? st.target.id : null; const L = MILES[U()], tg = targetInfo(); VO.mi = 0; if (tg) while (VO.mi < L.length && L[VO.mi] >= tg.dist) VO.mi++; say(navStatusText()); }
+  else if (AND && AND.stopSpeaking) AND.stopSpeaking(); else if (window.speechSynthesis) speechSynthesis.cancel();
+};
+$('hdg').onclick = () => { const h = dispHeading(); if (h == null) return; say('Heading ' + Math.round(h) % 360 + ' degrees, ' + cardinalSpoken(h) + '.'); };
+window.__t = { st, VO, toUTM, toMGRS, parseCoord, coordLines, SUN, distance, bearing };
 // ---------- boot ----------
 readColors(); syncSettings();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cardKey = ''; renderAll(); });

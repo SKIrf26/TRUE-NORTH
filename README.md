@@ -8,7 +8,7 @@ No ads, no accounts, no internet needed, nothing leaves your phone.
 - **GPS**: coordinates in DD, DDM, DMS, UTM or MGRS; copy / share / open in maps; GPS & barometric altitude; speed; course; accuracy.
 - **Sun & moon**: sunrise, sunset, first/last light, golden hour, solar noon, live sun azimuth & altitude, day-length curve, moon phase.
 - **Sky** (Android app): every GNSS satellite (GPS, GLONASS, Galileo, BeiDou, QZSS, SBAS, NavIC) on a polar plot, used vs visible, signal-strength bars.
-- **Points**: mark your spot or type coordinates (decimal or DMS), then navigate: distance, bearing, ETA and a turn cue, with a cyan marker on the compass.
+- **Points**: mark your spot or type coordinates (decimal or DMS), then navigate: distance, bearing, ETA and a turn cue, with a cyan marker on the compass. **Voice guidance** speaks distance milestones, off-course turn cues ("turn left 60 degrees, at 10 o'clock") and arrival, ducking your music while it talks. Tap the heading number to hear your heading.
 - **Trip**: speedometer, distance, moving time, average/max speed, climb/descent, live track drawing.
 - **Night mode** (red-only), keep-screen-on, metric / imperial / nautical units.
 
