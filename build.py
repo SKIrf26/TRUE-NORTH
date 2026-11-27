@@ -5,7 +5,11 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FONTDIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'fonts')
 fonts = [('Rajdhani', w, f'rajdhani-latin-{w}-normal.woff2') for w in (500, 600, 700)] + \
-        [('JetBrains Mono', w, f'jetbrains-mono-latin-{w}-normal.woff2') for w in (500, 600)]
+        [('JetBrains Mono', w, f'jetbrains-mono-latin-{w}-normal.woff2') for w in (500, 600)] + \
+        [('B612', w, f'b612-latin-{w}-normal.woff2') for w in (400, 700)] + \
+        [('B612 Mono', w, f'b612-mono-latin-{w}-normal.woff2') for w in (400, 700)] + \
+        [('Orbitron', w, f'orbitron-latin-{w}-normal.woff2') for w in (500, 700)] + \
+        [('Cinzel', w, f'cinzel-latin-{w}-normal.woff2') for w in (600, 700)]
 css = ''
 for fam, w, fn in fonts:
     path = next(os.path.join(dp, fn) for dp, _, fs in os.walk(FONTDIR) if fn in fs)

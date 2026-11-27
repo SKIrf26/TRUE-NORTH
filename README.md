@@ -10,7 +10,12 @@ No ads, no accounts, no internet needed, nothing leaves your phone.
 - **Sky** (Android app): every GNSS satellite (GPS, GLONASS, Galileo, BeiDou, QZSS, SBAS, NavIC) on a polar plot, used vs visible, signal-strength bars.
 - **Points**: mark your spot or type coordinates (decimal or DMS), then navigate: distance, bearing, ETA and a turn cue, with a cyan marker on the compass. **Voice guidance** speaks distance milestones, off-course turn cues ("turn left 60 degrees, at 10 o'clock") and arrival, ducking your music while it talks. Tap the heading number to hear your heading.
 - **Trip**: speedometer, distance, moving time, average/max speed, climb/descent, live track drawing.
-- **Night mode** (red-only), keep-screen-on, metric / imperial / nautical units.
+- **Themes** (Settings → Theme), each with its own dial:
+  - **Classic**: field-instrument look, compass rose with built-in level.
+  - **Nautical**: navy and brass, 32-point mariner's rose, heading also read in compass points ("W by S"), offers knots and nautical miles.
+  - **Aviation**: glass-cockpit heading indicator (N 3 6 E 12…), fixed 45° index marks and aircraft symbol, cyan heading bug for a locked bearing, magenta course needle to your waypoint, labels DIST / BRG / ETE, B612 cockpit typeface.
+  - **Space**: starfield with a sky dome in the dial showing where the sun and moon are right now (centre = straight overhead), moon on the bearing ring.
+- **Night mode** (red-only, works with every theme), keep-screen-on, metric / imperial / nautical units.
 
 ## Folders
 - `dist/web/` — the finished app as an installable web app (open over https, then Chrome menu → *Install app*).
@@ -23,3 +28,8 @@ No ads, no accounts, no internet needed, nothing leaves your phone.
 3. **Command line with an SDK:** `ANDROID_HOME=~/Android/Sdk android/build-apk.sh`.
 
 Installing: copy `TrueNorth.apk` to the phone, open it, and allow "Install unknown apps" for your file manager when asked.
+
+## Credits
+- **Created by [SKIrf26](https://github.com/SKIrf26)**: concept, feature direction and design (voice guidance, themes, and what the app should be).
+- Built with Claude (Anthropic) from SKIrf26's prompts.
+- Fonts: Rajdhani, JetBrains Mono, B612 / B612 Mono (Airbus), Orbitron, Cinzel, all under the SIL Open Font License. Sun and moon math adapted from SunCalc by Vladimir Agafonkin (BSD).

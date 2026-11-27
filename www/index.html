@@ -13,9 +13,46 @@
 :root{
   --bg:#0a0e0d;--panel:#111816;--panel2:#17211e;--line:#24312d;--ink:#ece8dd;--dim:#8d9892;--faint:#4a5651;
   --acc:#ff6b2c;--cy:#3fd4c1;--sun:#ffc94a;--ok:#86e07a;--warn:#ffb020;--bad:#ff5252;--moon:#c9d3ff;
-  --ui:'Rajdhani','Roboto Condensed','Arial Narrow',sans-serif;--mono:'JetBrains Mono','Roboto Mono',ui-monospace,monospace;
+  --ui:'Rajdhani','Roboto Condensed','Arial Narrow',sans-serif;--mono:'JetBrains Mono','Roboto Mono',ui-monospace,monospace;--disp:var(--ui);
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
 }
+/* ---- themes ---- */
+html[data-skin=nautical]{
+  --bg:#0a1726;--panel:#0f2135;--panel2:#152c45;--line:#23415f;--ink:#f3e8cf;--dim:#9fb2c6;--faint:#4b6580;
+  --acc:#e5483c;--cy:#e8b54a;--sun:#ffd36b;--ok:#6fd8a4;--warn:#ffb347;--bad:#ff6b5e;--moon:#dce7ff;
+  --disp:'Cinzel',Georgia,serif;
+}
+html[data-skin=aviation]{
+  --bg:#040608;--panel:#0b1015;--panel2:#111920;--line:#1f2d38;--ink:#f4f7f9;--dim:#8ea2b2;--faint:#3b4b58;
+  --acc:#19d3ff;--cy:#ff3df2;--sun:#ffc400;--ok:#3dff74;--warn:#ffc400;--bad:#ff3b3b;--moon:#cfe3ff;
+  --ui:'B612','Roboto Condensed',sans-serif;--mono:'B612 Mono',ui-monospace,monospace;--disp:'B612',sans-serif;
+}
+html[data-skin=space]{
+  --bg:#05030d;--panel:#0d0a1d;--panel2:#15112c;--line:#28224b;--ink:#ebe8ff;--dim:#9b95cc;--faint:#4a447f;
+  --acc:#ff4fd8;--cy:#5ef0ff;--sun:#ffd05a;--ok:#7dffb2;--warn:#ffb85a;--bad:#ff5a7a;--moon:#c9d2ff;
+  --disp:'Orbitron',sans-serif;
+}
+html[data-skin=space] body{background:
+  radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 9%,#fff6 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 38% 64%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 86% 44%,#fff7 50%,transparent 51%),
+  radial-gradient(1px 1px at 22% 88%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 58% 33%,#fff4 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 93% 78%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 6% 52%,#fff5 50%,transparent 51%),
+  radial-gradient(120% 60% at 80% 0%,#2a0f4a66,transparent 60%),radial-gradient(90% 50% at 0% 100%,#0b3a5a55,transparent 60%),var(--bg)}
+html[data-skin=space] .view,html[data-skin=space] header{background:transparent}
+html[data-skin=space] .panel,html[data-skin=space] .tile,html[data-skin=space] .mini{background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(2px)}
+html[data-skin=aviation] .mini,html[data-skin=aviation] .tile,html[data-skin=aviation] .panel{border-radius:6px}
+html[data-skin=aviation] .btn{border-radius:6px}
+html[data-skin=aviation] .tile .v,html[data-skin=aviation] .mini .v{color:var(--ok)}
+html[data-skin=nautical] .panel,html[data-skin=nautical] .tile{border-color:color-mix(in srgb,var(--cy) 28%,var(--line))}
+.skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.skin{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:10px 11px;border-radius:14px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+.skin.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.skin .sw{display:flex;gap:4px}.skin .sw i{width:16px;height:16px;border-radius:50%;border:1px solid #fff2}
+.skin b{font-size:16px}.skin span{font-size:12.5px;color:var(--dim);line-height:1.25}
+.hdg-lbl{font:700 11px var(--disp);letter-spacing:.16em;color:var(--dim);text-transform:uppercase;min-height:13px}
+.pt{font:600 13px var(--disp);color:var(--dim);letter-spacing:.04em;white-space:nowrap}
+.credit{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+.credit b{color:var(--ink)}
 html.night{
   --bg:#000;--panel:#0c0000;--panel2:#140202;--line:#2a0705;--ink:#ff4433;--dim:#b52a1f;--faint:#5a120c;
   --acc:#ff4433;--cy:#ff7a66;--sun:#ff5a40;--ok:#ff4433;--warn:#ff5a40;--bad:#ff2a1a;--moon:#ff6a55;
@@ -29,7 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 /* top bar */
 header{display:flex;align-items:center;gap:10px;padding:calc(var(--safe-t) + 10px) 16px 8px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.14em;font-size:15px;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-weight:700;letter-spacing:.14em;font-size:15px;text-transform:uppercase}
 .brand svg{width:22px;height:22px}
 .fix{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 11px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
@@ -53,7 +90,7 @@ nav button.on::before{content:"";position:absolute;top:-1px;left:30%;right:30%;h
 .hdg{font:600 clamp(58px,19vw,84px)/0.9 var(--mono);letter-spacing:-.03em}
 .hdg sup{font-size:.42em;vertical-align:top;position:relative;top:.12em;margin-left:2px;color:var(--dim)}
 .hdg-side{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
-.card{font-weight:700;font-size:28px;line-height:1;letter-spacing:.04em;color:var(--acc)}
+.card{font-family:var(--disp);font-weight:700;font-size:28px;line-height:1;letter-spacing:.04em;color:var(--acc)}
 .ref{font-size:12px;font-weight:700;letter-spacing:.12em;border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--dim);background:var(--panel)}
 .dial-wrap{position:relative;width:min(100%,62vh,460px);aspect-ratio:1;margin:6px auto 0}
 .dial-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -89,7 +126,7 @@ html.night .btn.pri{color:#000}
 
 /* generic panels */
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
-.ph{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin-bottom:8px}
+.ph{font-family:var(--disp);display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin-bottom:8px}
 .ph .r{margin-left:auto;letter-spacing:.04em}
 .coord{font:600 clamp(24px,7.4vw,34px)/1.18 var(--mono);letter-spacing:-.01em;word-break:break-all}
 .coord.small{font-size:clamp(19px,5.6vw,26px)}
@@ -148,7 +185,7 @@ html.night .btn.pri{color:#000}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:8px 18px calc(18px + var(--safe-b));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:21}
 .sheet.on{transform:none}
 .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
-.sheet h2{font-size:22px;margin:0 0 6px;letter-spacing:.04em}
+.sheet h2{font-family:var(--disp);font-size:22px;margin:0 0 6px;letter-spacing:.04em}
 .set{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .set:last-of-type{border-bottom:0}
 .set .lbl{flex:1}
@@ -188,7 +225,7 @@ label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;color:
   <div class="banner" id="calBanner"><b>Calibrate:</b> wave the phone in a figure‑8.<button id="calX">OK</button></div>
   <div class="readout">
     <div class="hdg mono" id="hdg">---<sup>°</sup></div>
-    <div class="hdg-side"><div class="card" id="cardTxt">--</div><button class="ref" id="refBtn">TRUE</button></div>
+    <div class="hdg-side"><div class="hdg-lbl" id="hdgLbl"></div><div class="card" id="cardTxt">--</div><div class="pt" id="pointTxt"></div><button class="ref" id="refBtn">TRUE</button></div>
   </div>
   <div class="dial-wrap" id="dialWrap"><canvas id="dial"></canvas></div>
   <div class="navcard" id="navCard">
@@ -322,6 +359,13 @@ label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;color:
 <div class="sheet" id="settings">
   <div class="grab"></div>
   <h2>Settings</h2>
+  <div class="set" style="display:block"><div class="lbl" style="margin-bottom:8px"><b>Theme</b><span>Changes the look and the dial, plus a few extras</span></div>
+    <div class="skins" id="skins">
+      <button class="skin" data-o="classic"><span class="sw"><i style="background:#0a0e0d"></i><i style="background:#ff6b2c"></i><i style="background:#3fd4c1"></i></span><b>Classic</b><span>Field instrument, compass rose with level</span></button>
+      <button class="skin" data-o="nautical"><span class="sw"><i style="background:#0a1726"></i><i style="background:#e8b54a"></i><i style="background:#e5483c"></i></span><b>Nautical</b><span>32‑point rose, brass card, “W by S” points</span></button>
+      <button class="skin" data-o="aviation"><span class="sw"><i style="background:#040608"></i><i style="background:#ff3df2"></i><i style="background:#19d3ff"></i></span><b>Aviation</b><span>Heading indicator, heading bug, magenta course needle</span></button>
+      <button class="skin" data-o="space"><span class="sw"><i style="background:#05030d"></i><i style="background:#ff4fd8"></i><i style="background:#5ef0ff"></i></span><b>Space</b><span>Sky dome with live sun &amp; moon positions</span></button>
+    </div></div>
   <div class="set"><div class="lbl"><b>North reference</b><span>True uses magnetic declination</span></div><div class="seg" data-k="north"><button data-o="true">True</button><button data-o="mag">Mag</button></div></div>
   <div class="set"><div class="lbl"><b>Units</b></div><div class="seg" data-k="units"><button data-o="metric">Metric</button><button data-o="imperial">Imperial</button><button data-o="nautical">Naut</button></div></div>
   <div class="set" style="flex-wrap:wrap"><div class="lbl"><b>Coordinates</b></div><div class="seg" data-k="fmt"><button data-o="DD">DD</button><button data-o="DDM">DDM</button><button data-o="DMS">DMS</button><button data-o="UTM">UTM</button><button data-o="MGRS">MGRS</button></div></div>
@@ -332,7 +376,7 @@ label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;color:
   <div class="set"><div class="lbl"><b>Haptic ticks</b><span>Buzz when passing N, E, S, W</span></div><button class="tog" data-t="haptic" aria-label="Haptic ticks"></button></div>
   <div class="set" style="flex-wrap:wrap"><div class="lbl"><b>Manual declination</b><span id="declHelp">Only used when automatic value is unavailable. East +, west −.</span></div><input type="number" id="declIn" step="0.1" placeholder="auto" style="width:110px"></div>
   <div class="set"><div class="lbl"><b>Sea-level pressure</b><span>For barometric altitude (hPa). Default 1013.25</span></div><input type="number" id="qnhIn" step="0.1" placeholder="1013.25" style="width:110px"></div>
-  <p class="sub" style="margin-top:14px">True North · free, offline, no ads, no tracking. Everything stays on your phone.</p>
+  <div class="credit">True North · free, offline, no ads, no tracking. Everything stays on your phone.<br>Created by <b>SKIrf26</b> (concept &amp; direction) · built with Claude.</div>
 </div>
 
 <div class="sheet" id="wpSheet">
@@ -373,7 +417,7 @@ const store = {
 };
 
 // ---------- settings ----------
-const S = Object.assign({ north:'true', units:'metric', fmt:'DD', smooth:'med', night:false, keepOn:false, haptic:false, voice:true, decl:null, qnh:1013.25 }, store.get('settings', {}));
+const S = Object.assign({ skin:'classic', north:'true', units:'metric', fmt:'DD', smooth:'med', night:false, keepOn:false, haptic:false, voice:true, decl:null, qnh:1013.25 }, store.get('settings', {}));
 const saveS = () => store.set('settings', S);
 
 // ---------- state ----------
@@ -404,6 +448,7 @@ const pad = (n, w = 2) => String(n).padStart(w, '0');
 const tStr = d => d && !isNaN(d) ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '--:--';
 function durStr(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + ':' + pad(m) + ':' + pad(s % 60) : m + ':' + pad(s % 60); }
 const CARD16 = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const POINTS32 = ['N','NbE','NNE','NEbN','NE','NEbE','ENE','EbN','E','EbS','ESE','SEbE','SE','SEbS','SSE','SbE','S','SbW','SSW','SWbS','SW','SWbW','WSW','WbS','W','WbN','WNW','NWbW','NW','NWbN','NNW','NbW'];
 const cardinal = a => CARD16[Math.round(wrap360(a) / 22.5) % 16];
 
 // ---------- coordinates ----------
@@ -523,13 +568,31 @@ const SUN = (() => {
     const names = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
     return { age, illum, name: names[Math.round(age * 8) % 8], days: age * syn };
   }
-  return { pos, times, moon };
+  function moonPos(date, lat, lon) {
+    const lw = rad * -lon, phi = rad * lat, d = toDays(date);
+    const Lm = rad * (218.316 + 13.176396 * d), Mm = rad * (134.963 + 13.064993 * d), Fm = rad * (93.272 + 13.229350 * d);
+    const l = Lm + rad * 6.289 * Math.sin(Mm), b = rad * 5.128 * Math.sin(Fm);
+    const r = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
+    const dc = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+    const H = rad * (280.16 + 360.9856235 * d) - lw - r;
+    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dc) * Math.cos(phi));
+    const alt = Math.asin(Math.sin(phi) * Math.sin(dc) + Math.cos(phi) * Math.cos(dc) * Math.cos(H));
+    return { az: wrap360(az * deg + 180), alt: alt * deg };
+  }
+  return { pos, times, moon, moonPos };
 })();
 
 // ---------- canvas helpers ----------
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let C = {};
-function readColors() { for (const k of ['bg','panel','panel2','line','ink','dim','faint','acc','cy','sun','ok','warn','bad','moon']) C[k] = cssVar('--' + k); }
+const F = {};
+function readColors() {
+  for (const k of ['bg','panel','panel2','line','ink','dim','faint','acc','cy','sun','ok','warn','bad','moon']) C[k] = cssVar('--' + k);
+  const sk = S.skin;
+  F.ui = sk === 'aviation' ? "'B612', sans-serif" : "Rajdhani, sans-serif";
+  F.mono = sk === 'aviation' ? "'B612 Mono', monospace" : "'JetBrains Mono', monospace";
+  F.disp = sk === 'nautical' ? "Cinzel, Georgia, serif" : sk === 'space' ? "Orbitron, sans-serif" : F.ui;
+}
 function fitCanvas(cv) {
   const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3);
   const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
@@ -541,6 +604,97 @@ function fitCanvas(cv) {
 const dial = $('dial');
 let cardImg = null, cardKey = '';
 function buildCard(size) {
+  if (S.skin === 'nautical') return buildNautical(size);
+  if (S.skin === 'aviation') return buildAviation(size);
+  if (S.skin === 'space') return buildSpace(size);
+  return buildClassic(size);
+}
+function ring(g, r, color, w) { g.beginPath(); g.arc(0, 0, r, 0, 2 * Math.PI); g.strokeStyle = color; g.lineWidth = w; g.stroke(); }
+function tickRing(g, R, size, opt) {
+  for (let i = 0; i < 360; i++) {
+    const big = i % 10 === 0, mid = i % 5 === 0;
+    if (!mid && i % (opt.step || 2)) continue;
+    const len = big ? R * opt.big : mid ? R * opt.mid : R * opt.small;
+    g.save(); g.rotate(i * rad);
+    g.strokeStyle = i === 0 && opt.northColor ? opt.northColor : big ? opt.c1 : mid ? opt.c2 : opt.c3;
+    g.lineWidth = size * (big ? 0.0065 : 0.0035);
+    g.beginPath(); g.moveTo(0, -R * opt.r0); g.lineTo(0, -R * opt.r0 + len); g.stroke(); g.restore();
+  }
+}
+function textAt(g, txt, a, r, font, color) { g.save(); g.rotate(a * rad); g.fillStyle = color; g.font = font; g.fillText(txt, 0, -r); g.restore(); }
+
+function buildNautical(size) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'), c = size / 2, R = size / 2 * 0.96;
+  g.translate(c, c); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const grd = g.createRadialGradient(0, 0, R * 0.1, 0, 0, R); grd.addColorStop(0, C.panel2); grd.addColorStop(1, C.bg);
+  g.fillStyle = grd; g.beginPath(); g.arc(0, 0, R, 0, 2 * Math.PI); g.fill();
+  ring(g, R * 0.995, C.cy, size * 0.012); ring(g, R * 0.955, C.cy, size * 0.003); ring(g, R * 0.7, C.cy, size * 0.003);
+  tickRing(g, R, size, { r0: 0.95, big: 0.07, mid: 0.045, small: 0.025, step: 1, c1: C.ink, c2: C.dim, c3: C.faint });
+  for (let i = 0; i < 360; i += 30) textAt(g, pad(i, 3), i, R * 0.81, `600 ${size * 0.036}px ${F.disp}`, C.dim);
+  // 32 point marks
+  for (let k = 0; k < 32; k++) { g.save(); g.rotate(k * 11.25 * rad); g.fillStyle = k % 8 === 0 ? C.cy : C.faint; g.beginPath(); g.arc(0, -R * 0.725, size * (k % 2 ? 0.003 : 0.0055), 0, 2 * Math.PI); g.fill(); g.restore(); }
+  // 32-point rose: two-tone points
+  const lens = [0.68, 0.38, 0.5, 0.38, 0.3, 0.38, 0.5, 0.38];
+  for (let k = 31; k >= 0; k--) {
+    const L = k % 8 === 0 ? 0.55 : k % 4 === 0 ? 0.48 : k % 2 === 0 ? 0.42 : 0.3, W = k % 8 === 0 ? 0.085 : k % 4 === 0 ? 0.065 : k % 2 === 0 ? 0.045 : 0.03;
+    g.save(); g.rotate(k * 11.25 * rad);
+    g.beginPath(); g.moveTo(0, -R * L); g.lineTo(R * W, -R * W); g.lineTo(0, 0); g.closePath(); g.fillStyle = k === 0 ? C.acc : k % 8 === 0 ? C.ink : k % 4 === 0 ? C.cy : C.dim; g.fill();
+    g.beginPath(); g.moveTo(0, -R * L); g.lineTo(-R * W, -R * W); g.lineTo(0, 0); g.closePath(); g.fillStyle = k === 0 ? shade(C.acc) : shade(k % 8 === 0 ? C.ink : k % 4 === 0 ? C.cy : C.dim); g.fill();
+    g.restore();
+  }
+  for (const [t, a] of [['N', 0], ['E', 90], ['S', 180], ['W', 270]]) textAt(g, t, a, R * 0.625, `700 ${size * (t === 'N' ? 0.07 : 0.058)}px ${F.disp}`, t === 'N' ? C.acc : C.ink);
+  // north star above N
+  g.save(); g.translate(0, -R * 0.9); g.fillStyle = C.acc; g.beginPath();
+  for (let i = 0; i < 10; i++) { const rr = i % 2 ? size * 0.008 : size * 0.02, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  g.closePath(); g.fill(); g.restore();
+  g.beginPath(); g.arc(0, 0, R * 0.075, 0, 2 * Math.PI); g.fillStyle = C.cy; g.fill();
+  g.beginPath(); g.arc(0, 0, R * 0.04, 0, 2 * Math.PI); g.fillStyle = C.bg; g.fill();
+  return cv;
+}
+
+function buildAviation(size) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'), c = size / 2, R = size / 2 * 0.96;
+  g.translate(c, c); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, R, 0, 2 * Math.PI); g.fill();
+  if (S.night) { g.fillStyle = C.bg; g.fill(); }
+  ring(g, R * 0.99, C.line, size * 0.006);
+  for (let i = 0; i < 360; i += 5) {
+    const big = i % 10 === 0; g.save(); g.rotate(i * rad); g.strokeStyle = C.ink; g.lineWidth = size * (big ? 0.006 : 0.004);
+    g.beginPath(); g.moveTo(0, -R * 0.97); g.lineTo(0, -R * (big ? 0.87 : 0.92)); g.stroke(); g.restore();
+  }
+  const lab = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' };
+  for (let i = 0; i < 360; i += 30) textAt(g, lab[i] || String(i / 10), i, R * 0.76, `700 ${size * (lab[i] ? 0.075 : 0.062)}px ${F.ui}`, lab[i] ? C.ink : C.ink);
+  return cv;
+}
+
+function buildSpace(size) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'), c = size / 2, R = size / 2 * 0.96;
+  g.translate(c, c); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const grd = g.createRadialGradient(0, 0, 0, 0, 0, R); grd.addColorStop(0, '#1a1240'); grd.addColorStop(0.62, '#0b0820'); grd.addColorStop(1, C.bg);
+  if (S.night) { grd.addColorStop(0, C.panel); }
+  g.fillStyle = S.night ? C.bg : grd; g.beginPath(); g.arc(0, 0, R, 0, 2 * Math.PI); g.fill();
+  // stars inside the dome (deterministic)
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 90; i++) { const a = rnd() * 2 * Math.PI, r = Math.sqrt(rnd()) * R * 0.6; g.globalAlpha = 0.25 + rnd() * 0.6; g.fillStyle = C.ink; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, size * (0.0012 + rnd() * 0.002), 0, 2 * Math.PI); g.fill(); }
+  g.globalAlpha = 1;
+  g.shadowColor = C.cy; g.shadowBlur = size * 0.02; ring(g, R * 0.985, C.cy, size * 0.004); g.shadowBlur = 0;
+  ring(g, R * 0.64, C.faint, size * 0.003);
+  g.setLineDash([size * 0.006, size * 0.012]); ring(g, R * 0.64 * 2 / 3, C.faint, size * 0.002); ring(g, R * 0.64 / 3, C.faint, size * 0.002); g.setLineDash([]);
+  for (let i = 0; i < 360; i += 2) {
+    const big = i % 10 === 0; g.save(); g.rotate(i * rad);
+    if (big) { g.strokeStyle = i === 0 ? C.acc : C.ink; g.lineWidth = size * 0.005; g.beginPath(); g.moveTo(0, -R * 0.95); g.lineTo(0, -R * 0.87); g.stroke(); }
+    else { g.fillStyle = C.dim; g.beginPath(); g.arc(0, -R * 0.93, size * 0.0025, 0, 2 * Math.PI); g.fill(); }
+    g.restore();
+  }
+  for (let i = 0; i < 360; i += 30) if (i % 90) textAt(g, String(i), i, R * 0.79, `500 ${size * 0.034}px ${F.disp}`, C.dim);
+  for (const [t, a] of [['N', 0], ['E', 90], ['S', 180], ['W', 270]]) textAt(g, t, a, R * 0.78, `700 ${size * 0.07}px ${F.disp}`, t === 'N' ? C.acc : C.ink);
+  return cv;
+}
+
+function buildClassic(size) {
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const g = cv.getContext('2d'), c = size / 2, R = size / 2 * 0.96;
   g.translate(c, c);
@@ -566,7 +720,7 @@ function buildCard(size) {
   for (let i = 0; i < 360; i += 30) {
     if (i % 90 === 0) continue;
     g.save(); g.rotate(i * rad);
-    g.fillStyle = C.dim; g.font = `600 ${size * 0.042}px JetBrains Mono, monospace`;
+    g.fillStyle = C.dim; g.font = `600 ${size * 0.042}px ${F.mono}`;
     g.fillText(String(i), 0, -R * 0.82); g.restore();
   }
   // cardinals
@@ -574,11 +728,11 @@ function buildCard(size) {
   for (const [t, a] of cards) {
     g.save(); g.rotate(a * rad);
     g.fillStyle = t === 'N' ? C.acc : C.ink;
-    g.font = `700 ${size * (t === 'N' ? 0.1 : 0.08)}px Rajdhani, sans-serif`;
+    g.font = `700 ${size * (t === 'N' ? 0.1 : 0.08)}px ${F.disp}`;
     g.fillText(t, 0, -R * 0.81); g.restore();
   }
   for (const [t, a] of [['NE', 45], ['SE', 135], ['SW', 225], ['NW', 315]]) {
-    g.save(); g.rotate(a * rad); g.fillStyle = C.faint; g.font = `700 ${size * 0.04}px Rajdhani, sans-serif`;
+    g.save(); g.rotate(a * rad); g.fillStyle = C.faint; g.font = `700 ${size * 0.04}px ${F.ui}`;
     g.fillText(t, 0, -R * 0.66); g.restore();
   }
   // inner rose
@@ -617,7 +771,7 @@ function marker(g, R, a, color, kind) {
 function drawDial() {
   const { w, ctx: g } = fitCanvas(dial);
   const size = w, c = size / 2, R = size / 2 * 0.86;
-  const key = size + (S.night ? 'n' : 'd');
+  const key = size + (S.night ? 'n' : 'd') + S.skin;
   if (key !== cardKey) { cardImg = buildCard(Math.round(R * 2 / 0.96)); cardKey = key; }
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, size, size);
   const h = dispHeading();
@@ -627,9 +781,26 @@ function drawDial() {
   // dynamic markers on card (world-fixed bearings)
   const sp = sunNow();
   if (sp) marker(g, R, refAz(sp.az), sp.alt > 0 ? C.sun : C.faint, 'sun');
-  const tg = targetInfo();
-  if (tg) marker(g, R, refAz(tg.brgTrue), C.cy, 'wp');
-  if (st.lock != null) marker(g, R, st.lock, C.acc, 'lock');
+  const tg = targetInfo(), skin = S.skin;
+  if (skin === 'space') { // sun & moon on the sky dome (centre = zenith) + moon on the rim
+    const mp = moonNow(), dome = R * 0.64 / 0.96 * 0.96;
+    const body = (p, col, r, moon) => { if (!p || p.alt < -2) return; const rr = dome * (90 - Math.max(0, p.alt)) / 90; g.save(); g.rotate(refAz(p.az) * rad); g.translate(0, -rr);
+      g.shadowColor = col; g.shadowBlur = R * 0.08; g.beginPath(); g.arc(0, 0, r, 0, 2 * Math.PI); g.fillStyle = col; g.fill(); g.shadowBlur = 0;
+      if (moon) { const ph = SUN.moon(new Date()); g.beginPath(); g.arc(r * (ph.age < 0.5 ? -0.55 : 0.55) * (1 - Math.abs(Math.cos(Math.PI * ph.age))) * 2, 0, r, 0, 2 * Math.PI); g.fillStyle = '#0b0820'; g.globalAlpha = 1 - ph.illum; g.fill(); g.globalAlpha = 1; }
+      g.restore(); };
+    body(sp, C.sun, R * 0.055); body(mp, C.moon, R * 0.045, true);
+    if (mp) { g.save(); g.rotate(refAz(mp.az) * rad); g.beginPath(); g.arc(0, -R, R * 0.032, 0, 2 * Math.PI); g.fillStyle = mp.alt > 0 ? C.moon : C.faint; g.fill(); g.restore(); }
+  }
+  if (tg && skin === 'aviation') { // magenta course needle (CDI style) through the centre
+    g.save(); g.rotate(refAz(tg.brgTrue) * rad); g.strokeStyle = C.cy; g.fillStyle = C.cy; g.lineWidth = R * 0.035; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(0, -R * 0.5); g.lineTo(0, R * 0.62); g.stroke();
+    g.beginPath(); g.moveTo(0, -R * 0.66); g.lineTo(R * 0.075, -R * 0.48); g.lineTo(-R * 0.075, -R * 0.48); g.closePath(); g.fill();
+    g.restore();
+  } else if (tg) marker(g, R, refAz(tg.brgTrue), C.cy, 'wp');
+  if (st.lock != null && skin === 'aviation') { // heading bug
+    g.save(); g.rotate(st.lock * rad); g.fillStyle = C.acc;
+    g.beginPath(); g.moveTo(-R * 0.09, -R * 1.0); g.lineTo(-R * 0.09, -R * 0.92); g.lineTo(-R * 0.03, -R * 0.92); g.lineTo(0, -R * 0.96); g.lineTo(R * 0.03, -R * 0.92); g.lineTo(R * 0.09, -R * 0.92); g.lineTo(R * 0.09, -R * 1.0); g.closePath(); g.fill(); g.restore();
+  } else if (st.lock != null) marker(g, R, st.lock, C.acc, 'lock');
   if (st.loc && st.loc.spd > 1 && st.loc.crs != null) marker(g, R, refAz(st.loc.crs), C.ok, 'crs');
   g.restore();
   // locked bearing deviation arc
@@ -642,8 +813,15 @@ function drawDial() {
   g.fillStyle = C.ink;
   g.beginPath(); g.moveTo(0, -R * 1.02); g.lineTo(R * 0.06, -R * 1.14); g.lineTo(-R * 0.06, -R * 1.14); g.closePath(); g.fill();
   g.fillRect(-R * 0.006, -R * 1.0, R * 0.012, R * 0.12);
+  if (S.skin === 'aviation') { // fixed 45° index marks + own-ship symbol
+    g.fillStyle = C.ink;
+    for (let a = 45; a < 360; a += 45) { g.save(); g.rotate(a * rad); g.beginPath(); g.moveTo(0, -R * 1.02); g.lineTo(R * 0.035, -R * 1.09); g.lineTo(-R * 0.035, -R * 1.09); g.closePath(); g.fill(); g.restore(); }
+    g.strokeStyle = C.warn; g.fillStyle = C.warn; g.lineWidth = R * 0.03; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(0, -R * 0.2); g.lineTo(0, R * 0.2); g.moveTo(-R * 0.2, -R * 0.02); g.lineTo(R * 0.2, -R * 0.02); g.moveTo(-R * 0.08, R * 0.18); g.lineTo(R * 0.08, R * 0.18); g.stroke();
+    g.restore(); return;
+  }
   // level bubble
-  const lv = R * 0.26, tilt = Math.hypot(st.pitch, st.roll), k = Math.min(1, 12 / Math.max(12, tilt));
+  const lv = R * (S.skin === 'space' ? 0.16 : 0.26), tilt = Math.hypot(st.pitch, st.roll), k = Math.min(1, 12 / Math.max(12, tilt));
   let bx = -st.roll / 12 * lv * 0.8 * k, by = -st.pitch / 12 * lv * 0.8 * k;
   const bm = Math.hypot(bx, by); if (bm > lv * 0.8) { bx *= lv * 0.8 / bm; by *= lv * 0.8 / bm; }
   const level = tilt < 2;
@@ -758,6 +936,7 @@ function renderCompass() {
   else {
     $('hdg').innerHTML = pad(Math.round(h) % 360, 3) + '<sup>°</sup>';
     $('cardTxt').textContent = cardinal(h);
+    $('pointTxt').textContent = S.skin === 'nautical' ? POINTS32[Math.round(wrap360(h) / 11.25) % 32].replace('b', ' by ') : '';
     const q = Math.floor(wrap360(h + 45) / 90);
     if (S.haptic && st.lastQuad != null && q !== st.lastQuad && AND && Date.now() - lastQuadT > 300) { AND.vibrate(18); lastQuadT = Date.now(); }
     st.lastQuad = q;
@@ -803,6 +982,12 @@ function targetInfo() {
   return { dist: distance(st.loc, st.target), brgTrue: bearing(st.loc, st.target) };
 }
 let sunCache = { t: 0, v: null };
+let moonCache = { t: 0, v: null };
+function moonNow() {
+  if (!st.loc) return null;
+  if (Date.now() - moonCache.t > 10000 || !moonCache.v) moonCache = { t: Date.now(), v: SUN.moonPos(new Date(), st.loc.lat, st.loc.lon) };
+  return moonCache.v;
+}
 function sunNow() {
   if (!st.loc) return null;
   if (Date.now() - sunCache.t > 10000 || !sunCache.v) sunCache = { t: Date.now(), v: SUN.pos(new Date(), st.loc.lat, st.loc.lon) };
@@ -866,7 +1051,8 @@ function renderSun() {
   $('sClock').textContent = tStr(now);
   $('dayLen').textContent = t.rise && t.set ? 'Daylight ' + durStr(t.set - t.rise).replace(/:\d\d$/, '').replace(':', 'h ') + 'm' : t.polar === 'up' ? 'Midnight sun' : t.polar === 'down' ? 'Polar night' : '';
   $('moonName').textContent = m.name;
-  $('moonSub').textContent = Math.round(m.illum * 100) + '% lit · day ' + m.days.toFixed(1) + ' of 29.5';
+  const mp = SUN.moonPos(now, l.lat, l.lon);
+  $('moonSub').textContent = Math.round(m.illum * 100) + '% lit · day ' + m.days.toFixed(1) + ' · az ' + pad(Math.round(refAz(mp.az)) % 360, 3) + '° alt ' + mp.alt.toFixed(0) + '°';
   drawSunArc(t, p, now); drawMoon(m);
 }
 function drawSunArc(t, p, now) {
@@ -890,7 +1076,7 @@ function drawSunArc(t, p, now) {
   g.restore();
   g.strokeStyle = C.line; g.lineWidth = 1 * dpr; g.beginPath(); g.moveTo(0, hz); g.lineTo(w, hz); g.stroke();
   // hour labels
-  g.fillStyle = C.dim; g.font = `600 ${11 * dpr}px JetBrains Mono, monospace`; g.textAlign = 'center';
+  g.fillStyle = C.dim; g.font = `600 ${11 * dpr}px ${F.mono}`; g.textAlign = 'center';
   for (const hr of [0, 6, 12, 18, 24]) g.fillText(pad2(hr % 24) + ':00', Math.min(w - pad * 1.6, Math.max(pad * 1.6, x(+mid + hr * 36e5))), h - 4 * dpr);
   // now
   const nx = x(now), ny = hz - (p.alt > 0 ? p.alt / 90 * amp : p.alt / 90 * depth * 3.2);
@@ -933,10 +1119,10 @@ function renderSky() {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const [t, a] of [['N', 0], ['E', 90], ['S', 180], ['W', 270]]) {
     g.save(); g.rotate(a * rad); g.translate(0, -R - 14 * dpr); g.rotate(-a * rad - rot);
-    g.fillStyle = t === 'N' ? C.acc : C.dim; g.font = `700 ${15 * dpr}px Rajdhani, sans-serif`; g.fillText(t, 0, 0); g.restore();
+    g.fillStyle = t === 'N' ? C.acc : C.dim; g.font = `700 ${15 * dpr}px ${F.ui}`; g.fillText(t, 0, 0); g.restore();
   }
   g.restore();
-  g.fillStyle = C.faint; g.font = `600 ${10 * dpr}px JetBrains Mono, monospace`; g.textAlign = 'left';
+  g.fillStyle = C.faint; g.font = `600 ${10 * dpr}px ${F.mono}`; g.textAlign = 'left';
   g.fillText('30°', 4 * dpr, -R * 60 / 90 + 8 * dpr); g.fillText('60°', 4 * dpr, -R * 30 / 90 + 8 * dpr);
   const sats = st.sats.filter(s => s.el > 0 || s.az > 0);
   for (const s of sats.sort((a, b) => a.used - b.used)) {
@@ -945,7 +1131,7 @@ function renderSky() {
     g.beginPath(); g.arc(x, y, sz, 0, 2 * Math.PI);
     if (s.used) { g.fillStyle = col; g.fill(); g.strokeStyle = C.bg; g.lineWidth = 1.5 * dpr; g.stroke(); }
     else { g.strokeStyle = col; g.lineWidth = 2 * dpr; g.globalAlpha = .75; g.stroke(); g.globalAlpha = 1; }
-    g.fillStyle = C.dim; g.font = `600 ${9.5 * dpr}px JetBrains Mono, monospace`; g.textAlign = 'center'; g.fillText(s.id, x, y + sz + 9 * dpr);
+    g.fillStyle = C.dim; g.font = `600 ${9.5 * dpr}px ${F.mono}`; g.textAlign = 'center'; g.fillText(s.id, x, y + sz + 9 * dpr);
   }
   // you are here / heading
   if (dispHeading() != null) {
@@ -953,7 +1139,7 @@ function renderSky() {
     g.beginPath(); g.moveTo(0, -12 * dpr); g.lineTo(6 * dpr, 6 * dpr); g.lineTo(0, 2 * dpr); g.lineTo(-6 * dpr, 6 * dpr); g.closePath(); g.fill(); g.restore();
   }
   if (!st.sats.length) {
-    g.fillStyle = C.dim; g.font = `600 ${15 * dpr}px Rajdhani, sans-serif`; g.textAlign = 'center';
+    g.fillStyle = C.dim; g.font = `600 ${15 * dpr}px ${F.ui}`; g.textAlign = 'center';
     g.fillText(AND || DEMO ? 'Searching for satellites…' : 'Satellite data needs the Android app', 0, 0);
   }
   g.restore();
@@ -1089,12 +1275,12 @@ function drawSpeedo() {
     const a = a0 + (a1 - a0) * i / 8;
     g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 16 * dpr), cy + Math.sin(a) * (R - 16 * dpr)); g.lineTo(cx + Math.cos(a) * (R - 24 * dpr), cy + Math.sin(a) * (R - 24 * dpr));
     g.strokeStyle = C.faint; g.lineWidth = 2 * dpr; g.stroke();
-    if (i % 2 === 0 && i > 0 && i < 8) { g.fillStyle = C.dim; g.font = `600 ${11 * dpr}px JetBrains Mono, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(Math.round(maxDisp * i / 8), cx + Math.cos(a) * (R - 38 * dpr), cy + Math.sin(a) * (R - 38 * dpr)); }
+    if (i % 2 === 0 && i > 0 && i < 8) { g.fillStyle = C.dim; g.font = `600 ${11 * dpr}px ${F.mono}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(Math.round(maxDisp * i / 8), cx + Math.cos(a) * (R - 38 * dpr), cy + Math.sin(a) * (R - 38 * dpr)); }
   }
   if (trip.max) { const fm = Math.min(1, trip.max / max), a = a0 + (a1 - a0) * fm; g.beginPath(); g.arc(cx + Math.cos(a) * R, cy + Math.sin(a) * R, 5 * dpr, 0, 2 * Math.PI); g.fillStyle = C.acc; g.fill(); }
   g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.font = `600 ${Math.round(R * 0.42)}px JetBrains Mono, monospace`; g.fillText(vs, cx, cy - R * 0.02);
-  g.fillStyle = C.dim; g.font = `700 ${14 * dpr}px Rajdhani, sans-serif`; g.fillText(unit.toUpperCase(), cx, cy + R * 0.2);
+  g.font = `600 ${Math.round(R * 0.42)}px ${F.mono}`; g.fillText(vs, cx, cy - R * 0.02);
+  g.fillStyle = C.dim; g.font = `700 ${14 * dpr}px ${F.ui}`; g.fillText(unit.toUpperCase(), cx, cy + R * 0.2);
 }
 function drawTrack() {
   const cv = $('track'), { w, h, dpr, ctx: g } = fitCanvas(cv);
@@ -1103,7 +1289,7 @@ function drawTrack() {
   for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(w * i / 6, 0); g.lineTo(w * i / 6, h); g.stroke(); }
   for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, h * i / 4); g.lineTo(w, h * i / 4); g.stroke(); }
   const P = trip.pts.slice(); if (st.loc && trip.on) P.push([st.loc.lat, st.loc.lon]);
-  if (P.length < 2) { $('trNote').style.display = ''; g.fillStyle = C.dim; g.font = `600 ${14 * dpr}px Rajdhani, sans-serif`; g.textAlign = 'center'; g.fillText(trip.on ? 'Move to draw your track' : 'Press Start to record a track', w / 2, h / 2); return; }
+  if (P.length < 2) { $('trNote').style.display = ''; g.fillStyle = C.dim; g.font = `600 ${14 * dpr}px ${F.ui}`; g.textAlign = 'center'; g.fillText(trip.on ? 'Move to draw your track' : 'Press Start to record a track', w / 2, h / 2); return; }
   const lat0 = P[0][0] * rad, xs = P.map(p => p[1] * Math.cos(lat0)), ys = P.map(p => p[0]);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
   const m = 22 * dpr, minSpan = 0.0004;
@@ -1116,7 +1302,7 @@ function drawTrack() {
   const L = P.length - 1; g.beginPath(); g.arc(X(L), Y(L), 7 * dpr, 0, 2 * Math.PI); g.fillStyle = C.ink; g.fill(); g.strokeStyle = C.acc; g.lineWidth = 3 * dpr; g.stroke();
   // scale bar
   const mPerUnit = 111320; $('trNote').style.display = ''; const barM = niceDist(((w * 0.28) / sc) * mPerUnit), barPx = barM / mPerUnit * sc;
-  g.fillStyle = C.dim; g.fillRect(m, h - m, barPx, 2 * dpr); g.font = `600 ${11 * dpr}px JetBrains Mono, monospace`; g.textAlign = 'left'; g.fillText(fmtDist(barM), m, h - m - 6 * dpr);
+  g.fillStyle = C.dim; g.fillRect(m, h - m, barPx, 2 * dpr); g.font = `600 ${11 * dpr}px ${F.mono}`; g.textAlign = 'left'; g.fillText(fmtDist(barM), m, h - m - 6 * dpr);
 }
 function niceDist(m) { const p = Math.pow(10, Math.floor(Math.log10(m))); const n = m / p; return (n >= 5 ? 5 : n >= 2 ? 2 : 1) * p; }
 $('tripGo').onclick = () => { trip.on = !trip.on; if (trip.on && !trip.start) trip.start = Date.now(); store.set('trip', trip); renderTrip(); toast(trip.on ? 'Recording trip' : 'Trip paused'); };
@@ -1175,9 +1361,20 @@ function closeSheets() { document.querySelectorAll('.sheet').forEach(s => s.clas
 $('scrim').onclick = closeSheets;
 $('gear').onclick = () => openSheetEl('settings');
 function syncSettings() {
-  document.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', S[seg.dataset.k] === b.dataset.o)));
+  $('skins').addEventListener('click', e => {
+  const b = e.target.closest('.skin'); if (!b || b.dataset.o === S.skin) return;
+  S.skin = b.dataset.o; saveS(); syncSettings();
+  if ((S.skin === 'nautical' || S.skin === 'aviation') && S.units !== 'nautical')
+    toast('Use knots & nautical miles?', 'Switch', () => { S.units = 'nautical'; saveS(); syncSettings(); });
+});
+document.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', S[seg.dataset.k] === b.dataset.o)));
   document.querySelectorAll('.tog').forEach(t => t.classList.toggle('on', !!S[t.dataset.t]));
   document.documentElement.classList.toggle('night', !!S.night);
+  document.documentElement.dataset.skin = S.skin;
+  document.querySelectorAll('#skins .skin').forEach(b => b.classList.toggle('on', b.dataset.o === S.skin));
+  $('hdgLbl').textContent = { classic: '', nautical: 'Ship’s head', aviation: 'HDG', space: 'Azimuth' }[S.skin] || '';
+  const nk = S.skin === 'aviation' ? ['DIST', 'BRG', 'ETE'] : ['Distance', 'Bearing', 'ETA'];
+  document.querySelectorAll('#navCard .navgrid .k').forEach((el, i) => el.textContent = nk[i]);
   readColors(); cardKey = '';
   document.querySelector('meta[name=theme-color]').content = C.bg;
   if (AND) AND.keepScreenOn(!!S.keepOn);
