@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0d">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>True North</title>
+<style>
+/*@FONTS@*/
+:root{
+  --bg:#0a0e0d;--panel:#111816;--panel2:#17211e;--line:#24312d;--ink:#ece8dd;--dim:#8d9892;--faint:#4a5651;
+  --acc:#ff6b2c;--cy:#3fd4c1;--sun:#ffc94a;--ok:#86e07a;--warn:#ffb020;--bad:#ff5252;--moon:#c9d3ff;
+  --ui:'Rajdhani','Roboto Condensed','Arial Narrow',sans-serif;--mono:'JetBrains Mono','Roboto Mono',ui-monospace,monospace;
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+}
+html.night{
+  --bg:#000;--panel:#0c0000;--panel2:#140202;--line:#2a0705;--ink:#ff4433;--dim:#b52a1f;--faint:#5a120c;
+  --acc:#ff4433;--cy:#ff7a66;--sun:#ff5a40;--ok:#ff4433;--warn:#ff5a40;--bad:#ff2a1a;--moon:#ff6a55;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font:500 16px/1.35 var(--ui);user-select:none;-webkit-user-select:none;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* top bar */
+header{display:flex;align-items:center;gap:10px;padding:calc(var(--safe-t) + 10px) 16px 8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.14em;font-size:15px;text-transform:uppercase}
+.brand svg{width:22px;height:22px}
+.fix{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 11px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.icon-btn svg{width:20px;height:20px}
+
+main{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:4px 16px 24px;display:none;-webkit-overflow-scrolling:touch}
+.view.on{display:block}
+
+/* tabs */
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--panel);padding-bottom:var(--safe-b)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;color:var(--faint);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;position:relative}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--ink)}
+nav button.on::before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:2px;background:var(--acc);border-radius:2px}
+
+/* compass */
+.readout{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:6px 0 2px}
+.hdg{font:600 clamp(58px,19vw,84px)/0.9 var(--mono);letter-spacing:-.03em}
+.hdg sup{font-size:.42em;vertical-align:top;position:relative;top:.12em;margin-left:2px;color:var(--dim)}
+.hdg-side{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.card{font-weight:700;font-size:28px;line-height:1;letter-spacing:.04em;color:var(--acc)}
+.ref{font-size:12px;font-weight:700;letter-spacing:.12em;border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--dim);background:var(--panel)}
+.dial-wrap{position:relative;width:min(100%,62vh,460px);aspect-ratio:1;margin:6px auto 0}
+.dial-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.banner{display:none;align-items:center;gap:10px;background:color-mix(in srgb,var(--warn) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 50%,transparent);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:15px;margin:6px 0}
+.banner.on{display:flex}
+.banner b{color:var(--warn)}
+.banner button{margin-left:auto;font-weight:700;color:var(--warn);padding:6px 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.mini{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.mini .k{font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;font-weight:700}
+.mini .v{font:600 16px/1.2 var(--mono);margin-top:2px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:15px;letter-spacing:.05em;text-transform:uppercase}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#120700}
+html.night .btn.pri{color:#000}
+.btn.cy{border-color:color-mix(in srgb,var(--cy) 55%,transparent);color:var(--cy)}
+.btn.sm{min-height:36px;padding:0 11px;font-size:13px;border-radius:10px}
+.btn.grow{flex:1}
+.actions{display:flex;gap:8px;margin-top:12px}
+.navcard{display:none;margin-top:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--cy) 12%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--cy) 40%,transparent);border-radius:16px;padding:12px 14px}
+.navcard.on{display:block}
+.navcard .t{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.06em;color:var(--cy);text-transform:uppercase;font-size:13px}
+.navcard .t button{margin-left:auto;color:var(--dim);font-size:13px;padding:4px}
+.navgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.navgrid .v{font:600 22px/1.1 var(--mono);white-space:nowrap}
+.navgrid .k{font-size:11px;color:var(--dim);letter-spacing:.1em;font-weight:700;text-transform:uppercase}
+.turn{margin-top:6px;font-size:16px;font-weight:600}
+
+/* generic panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.ph{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin-bottom:8px}
+.ph .r{margin-left:auto;letter-spacing:.04em}
+.coord{font:600 clamp(24px,7.4vw,34px)/1.18 var(--mono);letter-spacing:-.01em;word-break:break-all}
+.coord.small{font-size:clamp(19px,5.6vw,26px)}
+.sub{color:var(--dim);font-size:14px;margin-top:6px}
+.chip{font-size:12px;font-weight:700;letter-spacing:.1em;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--ink);background:var(--panel2)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:11px 13px}
+.tile .k{font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;font-weight:700}
+.tile .v{font:600 24px/1.2 var(--mono);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v small{font-size:13px;color:var(--dim);margin-left:3px;font-family:var(--ui);font-weight:600}
+.tile .s{font-size:13px;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fig{position:relative;width:100%}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.suntimes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin-top:10px}
+.suntimes .k{font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;font-weight:700}
+.suntimes .v{font:600 17px/1.2 var(--mono);white-space:nowrap}
+.moonrow{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.moonrow canvas{width:48px;height:48px;flex:none}
+.moonrow b{display:block;font-size:18px}
+.moonrow span{color:var(--dim);font-size:14px}
+.note{color:var(--dim);font-size:14px;text-align:center;padding:10px 6px}
+
+/* sky */
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:13px;color:var(--dim);font-weight:600}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.bars{margin-top:6px}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;align-items:center;gap:8px;height:24px;font-size:13px}
+.bar .n{font:600 12px var(--mono);color:var(--dim);white-space:nowrap}
+.bar .tr{height:9px;border-radius:5px;background:var(--panel2);overflow:hidden}
+.bar .tr div{height:100%;border-radius:5px}
+.bar .db{font:600 12px var(--mono);text-align:right}
+.bar.unused .tr div{opacity:.35}
+
+/* waypoints */
+.wp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.wp .top{display:flex;align-items:center;gap:12px}
+.wp.active{border-color:color-mix(in srgb,var(--cy) 60%,transparent);background:color-mix(in srgb,var(--cy) 8%,var(--panel))}
+.wp .arrow{width:42px;height:42px;flex:none;border-radius:50%;background:var(--panel2);display:grid;place-items:center;color:var(--cy)}
+.wp .arrow svg{width:22px;height:22px;transition:transform .15s linear}
+.wp .info{flex:1}
+.wp .nm{font-weight:700;font-size:18px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wp .meta{font:500 13px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wp .dist{text-align:right;font:600 17px var(--mono);white-space:nowrap}
+.wp .dist small{display:block;font-size:12px;color:var(--dim)}
+.wp-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr 44px;gap:6px;margin-top:10px}
+.empty{text-align:center;color:var(--dim);padding:34px 16px 10px}
+.empty svg{width:56px;height:56px;color:var(--faint);margin-bottom:6px}
+
+/* trip */
+.speedo{position:relative;width:min(100%,340px);aspect-ratio:1.55;margin:0 auto}
+.speedo canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* sheet & modal */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:8px 18px calc(18px + var(--safe-b));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:21}
+.sheet.on{transform:none}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sheet h2{font-size:22px;margin:0 0 6px;letter-spacing:.04em}
+.set{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:last-of-type{border-bottom:0}
+.set .lbl{flex:1}
+.set .lbl b{display:block;font-size:17px}
+.set .lbl span{font-size:13px;color:var(--dim)}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg button{padding:7px 10px;border-radius:8px;font-weight:700;font-size:13px;letter-spacing:.04em;color:var(--dim);min-height:34px}
+.seg button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.tog{width:52px;height:30px;border-radius:99px;background:var(--bg);border:1px solid var(--line);position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--faint);transition:transform .18s,background .18s}
+.tog.on{background:color-mix(in srgb,var(--acc) 30%,var(--bg));border-color:var(--acc)}
+.tog.on::after{transform:translateX(22px);background:var(--acc)}
+input[type=text],input[type=number],input[type=search]{width:100%;font:500 16px var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:46px}
+label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin:12px 0 6px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,20px);background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 16px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:40;display:flex;gap:14px;align-items:center;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:var(--acc);font-weight:700}
+.onboard{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.onboard.on{display:flex}
+.onboard h1{font-size:34px;letter-spacing:.14em;margin:14px 0 4px}
+.onboard p{color:var(--dim);max-width:340px;font-size:17px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M12 3.5l3.2 8.5H8.8z" fill="var(--acc)"/><path d="M12 20.5l-3.2-8.5h6.4z" fill="currentColor" opacity=".55"/></svg>True North</div>
+  <div class="fix" id="fixChip"><span class="dot" id="fixDot"></span><span id="fixTxt">No fix</span></div>
+  <button class="icon-btn" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<main>
+<!-- COMPASS -->
+<section class="view on" id="v-compass">
+  <div class="banner" id="permBanner"><b>Location off.</b> <span id="permMsg">Needed for true north, GPS and sun.</span><button id="permBtn">Enable</button></div>
+  <div class="banner" id="calBanner"><b>Calibrate:</b> wave the phone in a figure‑8.<button id="calX">OK</button></div>
+  <div class="readout">
+    <div class="hdg mono" id="hdg">---<sup>°</sup></div>
+    <div class="hdg-side"><div class="card" id="cardTxt">--</div><button class="ref" id="refBtn">TRUE</button></div>
+  </div>
+  <div class="dial-wrap" id="dialWrap"><canvas id="dial"></canvas></div>
+  <div class="navcard" id="navCard">
+    <div class="t"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 9-3 2-3-2z"/><path d="M12 22l-3-9 3-2 3 2z" opacity=".4"/></svg><span id="navName">Waypoint</span><button id="navStop">Stop ✕</button></div>
+    <div class="navgrid">
+      <div><div class="k">Distance</div><div class="v" id="navDist">--</div></div>
+      <div><div class="k">Bearing</div><div class="v" id="navBrg">--</div></div>
+      <div><div class="k">ETA</div><div class="v" id="navEta">--</div></div>
+    </div>
+    <div class="turn" id="navTurn"></div>
+  </div>
+  <div class="actions">
+    <button class="btn grow" id="lockBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="lockTxt">Lock bearing</span></button>
+    <button class="btn grow" id="markBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>Mark spot</button>
+  </div>
+  <div class="strip">
+    <div class="mini"><div class="k">Field</div><div class="v" id="sField">--</div></div>
+    <div class="mini"><div class="k">Calib</div><div class="v" id="sCal">--</div></div>
+    <div class="mini"><div class="k">Pitch</div><div class="v" id="sPitch">--</div></div>
+    <div class="mini"><div class="k">Roll</div><div class="v" id="sRoll">--</div></div>
+  </div>
+  <div class="strip" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="mini"><div class="k">Declination</div><div class="v" id="sDecl">--</div></div>
+    <div class="mini"><div class="k">Sun az</div><div class="v" id="sSun">--</div></div>
+    <div class="mini"><div class="k">Course</div><div class="v" id="sCourse">--</div></div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section class="view" id="v-loc">
+  <div class="panel">
+    <div class="ph">Position<button class="chip r" id="fmtBtn">DD</button></div>
+    <div class="coord mono" id="coordA">Waiting for GPS…</div>
+    <div class="coord mono" id="coordB"></div>
+    <div class="sub" id="coordSub">Go outside with a clear view of the sky for the best fix.</div>
+    <div class="actions" style="flex-wrap:wrap">
+      <button class="btn sm grow" id="copyBtn">Copy</button>
+      <button class="btn sm grow" id="shareBtn">Share</button>
+      <button class="btn sm grow" id="mapBtn">Map</button>
+      <button class="btn sm grow cy" id="saveBtn">Save</button>
+    </div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">GPS altitude</div><div class="v" id="tAlt">--</div><div class="s" id="tAltS">±--</div></div>
+    <div class="tile"><div class="k">Baro altitude</div><div class="v" id="tBaro">--</div><div class="s" id="tBaroS">no barometer</div></div>
+    <div class="tile"><div class="k">Speed</div><div class="v" id="tSpd">--</div><div class="s" id="tSpdS">ground speed</div></div>
+    <div class="tile"><div class="k">Course</div><div class="v" id="tCrs">--</div><div class="s" id="tCrsS">track over ground</div></div>
+    <div class="tile"><div class="k">Accuracy</div><div class="v" id="tAcc">--</div><div class="s" id="tAccS">horizontal</div></div>
+    <div class="tile"><div class="k">Satellites</div><div class="v" id="tSat">--</div><div class="s" id="tSatS">in use / visible</div></div>
+  </div>
+  <div class="panel">
+    <div class="ph">Sun &amp; moon<span class="r" id="dayLen"></span></div>
+    <div class="fig" style="height:120px"><canvas id="sunArc"></canvas></div>
+    <div class="suntimes">
+      <div><div class="k">First light</div><div class="v" id="sDawn">--</div></div>
+      <div><div class="k">Sunrise</div><div class="v" id="sRise">--</div></div>
+      <div><div class="k">Solar noon</div><div class="v" id="sNoon">--</div></div>
+      <div><div class="k">Golden hr</div><div class="v" id="sGold">--</div></div>
+      <div><div class="k">Sunset</div><div class="v" id="sSet">--</div></div>
+      <div><div class="k">Last light</div><div class="v" id="sDusk">--</div></div>
+      <div><div class="k">Sun azimuth</div><div class="v" id="sAz">--</div></div>
+      <div><div class="k">Sun altitude</div><div class="v" id="sAlt">--</div></div>
+      <div><div class="k">Local time</div><div class="v" id="sClock">--</div></div>
+    </div>
+    <div class="moonrow"><canvas id="moonC" width="96" height="96"></canvas><div><b id="moonName">--</b><span id="moonSub">--</span></div></div>
+  </div>
+</section>
+
+<!-- SKY -->
+<section class="view" id="v-sky">
+  <div class="panel">
+    <div class="ph">Sky view<button class="chip r" id="skyRot">North up</button></div>
+    <div class="fig" id="skyFig" style="aspect-ratio:1"><canvas id="sky"></canvas></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">In use</div><div class="v" id="kUsed">--</div><div class="s">satellites in fix</div></div>
+    <div class="tile"><div class="k">Visible</div><div class="v" id="kVis">--</div><div class="s" id="kAvg">avg signal --</div></div>
+  </div>
+  <div class="panel">
+    <div class="ph">Signal strength<span class="r">C/N₀ dB‑Hz</span></div>
+    <div class="bars" id="bars"></div>
+  </div>
+</section>
+
+<!-- WAYPOINTS -->
+<section class="view" id="v-wp">
+  <div class="actions" style="margin-top:8px">
+    <button class="btn pri grow" id="wpMark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>Mark here</button>
+    <button class="btn grow" id="wpEnter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Enter coords</button>
+  </div>
+  <div id="wpList"></div>
+</section>
+
+<!-- TRIP -->
+<section class="view" id="v-trip">
+  <div class="panel" style="padding-bottom:8px">
+    <div class="ph">Trip computer<span class="r" id="tripState">Stopped</span></div>
+    <div class="speedo"><canvas id="speedo"></canvas></div>
+    <div class="actions" style="margin-top:4px">
+      <button class="btn pri grow" id="tripGo">Start</button>
+      <button class="btn grow" id="tripReset">Reset</button>
+    </div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Distance</div><div class="v" id="trDist">0</div></div>
+    <div class="tile"><div class="k">Moving time</div><div class="v" id="trMove">0:00</div></div>
+    <div class="tile"><div class="k">Avg moving</div><div class="v" id="trAvg">--</div></div>
+    <div class="tile"><div class="k">Max speed</div><div class="v" id="trMax">--</div></div>
+    <div class="tile"><div class="k">Climb</div><div class="v" id="trUp">--</div></div>
+    <div class="tile"><div class="k">Descent</div><div class="v" id="trDn">--</div></div>
+  </div>
+  <div class="panel">
+    <div class="ph">Track<span class="r" id="trPts">0 points</span></div>
+    <div class="fig" style="height:230px"><canvas id="track"></canvas></div>
+    <div class="note" id="trNote">Records while the app is open. Keep-screen-on in settings helps on long walks.</div>
+  </div>
+</section>
+</main>
+
+<nav id="tabs">
+  <button class="on" data-v="compass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>Compass</button>
+  <button data-v="loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7.5"/></svg>GPS</button>
+  <button data-v="sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14l6-6 6 6-6 6zM14 4l3 3M17 2l5 5M2 17l5 5"/></svg>Sky</button>
+  <button data-v="wp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Points</button>
+  <button data-v="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg>Trip</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="settings">
+  <div class="grab"></div>
+  <h2>Settings</h2>
+  <div class="set"><div class="lbl"><b>North reference</b><span>True uses magnetic declination</span></div><div class="seg" data-k="north"><button data-o="true">True</button><button data-o="mag">Mag</button></div></div>
+  <div class="set"><div class="lbl"><b>Units</b></div><div class="seg" data-k="units"><button data-o="metric">Metric</button><button data-o="imperial">Imperial</button><button data-o="nautical">Naut</button></div></div>
+  <div class="set" style="flex-wrap:wrap"><div class="lbl"><b>Coordinates</b></div><div class="seg" data-k="fmt"><button data-o="DD">DD</button><button data-o="DDM">DDM</button><button data-o="DMS">DMS</button><button data-o="UTM">UTM</button><button data-o="MGRS">MGRS</button></div></div>
+  <div class="set"><div class="lbl"><b>Needle smoothing</b><span>Higher is steadier, slower</span></div><div class="seg" data-k="smooth"><button data-o="low">Low</button><button data-o="med">Med</button><button data-o="high">High</button></div></div>
+  <div class="set"><div class="lbl"><b>Night mode</b><span>Red-only display, saves night vision</span></div><button class="tog" data-t="night" aria-label="Night mode"></button></div>
+  <div class="set"><div class="lbl"><b>Keep screen on</b></div><button class="tog" data-t="keepOn" aria-label="Keep screen on"></button></div>
+  <div class="set"><div class="lbl"><b>Haptic ticks</b><span>Buzz when passing N, E, S, W</span></div><button class="tog" data-t="haptic" aria-label="Haptic ticks"></button></div>
+  <div class="set" style="flex-wrap:wrap"><div class="lbl"><b>Manual declination</b><span id="declHelp">Only used when automatic value is unavailable. East +, west −.</span></div><input type="number" id="declIn" step="0.1" placeholder="auto" style="width:110px"></div>
+  <div class="set"><div class="lbl"><b>Sea-level pressure</b><span>For barometric altitude (hPa). Default 1013.25</span></div><input type="number" id="qnhIn" step="0.1" placeholder="1013.25" style="width:110px"></div>
+  <p class="sub" style="margin-top:14px">True North · free, offline, no ads, no tracking. Everything stays on your phone.</p>
+</div>
+
+<div class="sheet" id="wpSheet">
+  <div class="grab"></div>
+  <h2 id="wpTitle">New waypoint</h2>
+  <label class="f" for="wpName">Name</label>
+  <input type="text" id="wpName" maxlength="40" placeholder="Camp, Car, Trailhead…">
+  <div id="wpCoordBox">
+    <label class="f" for="wpCoord">Coordinates</label>
+    <input type="text" id="wpCoord" placeholder="40.3428, -105.6836  or  40°20'34&quot;N 105°41'01&quot;W">
+  </div>
+  <div class="err" id="wpErr"></div>
+  <div class="actions"><button class="btn grow" id="wpCancel">Cancel</button><button class="btn pri grow" id="wpOk">Save</button></div>
+</div>
+
+<div class="onboard" id="onboard">
+  <svg viewBox="0 0 24 24" width="88" height="88"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><path d="M12 3.5l3.2 8.5H8.8z" fill="var(--acc)"/><path d="M12 20.5l-3.2-8.5h6.4z" fill="currentColor" opacity=".55"/></svg>
+  <h1>TRUE NORTH</h1>
+  <p>Compass, GPS, satellites, waypoints and a trip computer. Free, offline, private.</p>
+  <button class="btn pri" id="startBtn" style="margin-top:18px;min-width:240px">Enable compass &amp; GPS</button>
+  <p style="font-size:14px;margin-top:16px" id="obNote">Your browser will ask for location and motion access.</p>
+</div>
+
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastAct"></button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const rad = Math.PI / 180, deg = 180 / Math.PI;
+const AND = window.Android || null;
+const DEMO = !AND && /demo/.test(location.hash);
+const wrap360 = a => ((a % 360) + 360) % 360;
+const wrap180 = a => { a = wrap360(a); return a > 180 ? a - 360 : a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tn.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('tn.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// ---------- settings ----------
+const S = Object.assign({ north:'true', units:'metric', fmt:'DD', smooth:'med', night:false, keepOn:false, haptic:false, decl:null, qnh:1013.25 }, store.get('settings', {}));
+const saveS = () => store.set('settings', S);
+
+// ---------- state ----------
+const st = { raw:null, sm:null, pitch:0, roll:0, acc:-1, field:null, upright:false, loc:null, decl:null, pres:null, sats:[], perm:null, sensors:{}, lastQuad:null, lock:null, target:null, skyTrackUp:false };
+let waypoints = store.get('wps', []);
+st.target = store.get('target', null);
+
+// ---------- formatting ----------
+const U = () => S.units;
+function fmtDist(m) {
+  if (m == null || isNaN(m)) return '--';
+  if (U() === 'imperial') { const ft = m * 3.28084; return ft < 1000 ? Math.round(ft) + ' ft' : (m / 1609.344).toFixed(m < 16093 ? 2 : 1) + ' mi'; }
+  if (U() === 'nautical') { const nm = m / 1852; return nm < 0.1 ? Math.round(m) + ' m' : nm.toFixed(nm < 10 ? 2 : 1) + ' nm'; }
+  return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : 1) + ' km';
+}
+function spdParts(ms) {
+  if (ms == null || isNaN(ms)) return ['--', spdUnit()];
+  const v = U() === 'imperial' ? ms * 2.23694 : U() === 'nautical' ? ms * 1.94384 : ms * 3.6;
+  return [v.toFixed(v < 10 ? 1 : 0), spdUnit()];
+}
+const spdUnit = () => U() === 'imperial' ? 'mph' : U() === 'nautical' ? 'kn' : 'km/h';
+function altParts(m) {
+  if (m == null || isNaN(m)) return ['--', ''];
+  return U() === 'imperial' ? [Math.round(m * 3.28084).toLocaleString(), 'ft'] : [Math.round(m).toLocaleString(), 'm'];
+}
+const altStr = m => { const p = altParts(m); return p[0] + (p[1] ? ' ' + p[1] : ''); };
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+const tStr = d => d && !isNaN(d) ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '--:--';
+function durStr(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + ':' + pad(m) + ':' + pad(s % 60) : m + ':' + pad(s % 60); }
+const CARD16 = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const cardinal = a => CARD16[Math.round(wrap360(a) / 22.5) % 16];
+
+// ---------- coordinates ----------
+function dms(v, pos, neg, mode) {
+  const h = v >= 0 ? pos : neg, a = Math.abs(v);
+  if (mode === 'DD') return (v >= 0 ? ' ' : '-') + a.toFixed(6) + '°';
+  const d = Math.floor(a), mf = (a - d) * 60;
+  if (mode === 'DDM') return d + '°' + mf.toFixed(4).padStart(7, '0') + "' " + h;
+  let m = Math.floor(mf), s = (mf - m) * 60;
+  if (s >= 59.95) { s = 0; m++; }
+  return d + '°' + pad(m) + "'" + s.toFixed(1).padStart(4, '0') + '" ' + h;
+}
+function toUTM(lat, lon) {
+  if (lat < -80 || lat > 84) return null;
+  let zone = Math.floor((lon + 180) / 6) + 1;
+  if (lat >= 56 && lat < 64 && lon >= 3 && lon < 12) zone = 32;
+  if (lat >= 72) { if (lon >= 0 && lon < 9) zone = 31; else if (lon >= 9 && lon < 21) zone = 33; else if (lon >= 21 && lon < 33) zone = 35; else if (lon >= 33 && lon < 42) zone = 37; }
+  const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+  const lon0 = ((zone - 1) * 6 - 180 + 3) * rad, p = lat * rad, l = lon * rad;
+  const sp = Math.sin(p), cp = Math.cos(p), tp = Math.tan(p);
+  const Nn = a / Math.sqrt(1 - e2 * sp * sp), T = tp * tp, C = ep2 * cp * cp, A = cp * (l - lon0);
+  const M = a * ((1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256) * p - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * p) + (15 * e2 * e2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * p) - (35 * e2 ** 3 / 3072) * Math.sin(6 * p));
+  const E = k0 * Nn * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120) + 500000;
+  let N = k0 * (M + Nn * tp * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720));
+  if (lat < 0) N += 10000000;
+  const band = 'CDEFGHJKLMNPQRSTUVWXX'[Math.floor((lat + 80) / 8)];
+  return { zone, band, E, N };
+}
+function toMGRS(lat, lon) {
+  const u = toUTM(lat, lon); if (!u) return null;
+  const cols = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'][(u.zone - 1) % 3];
+  const rows = 'ABCDEFGHJKLMNPQRSTUV';
+  const c = cols[Math.floor(u.E / 1e5) - 1] || '?';
+  let ri = Math.floor(u.N / 1e5) % 20; if (u.zone % 2 === 0) ri = (ri + 5) % 20;
+  const e = pad(Math.floor(u.E % 1e5), 5), n = pad(Math.floor(u.N % 1e5), 5);
+  return { gzd: u.zone + u.band, sq: c + rows[ri], e, n };
+}
+function coordLines(lat, lon, mode) {
+  mode = mode || S.fmt;
+  if (mode === 'UTM') { const u = toUTM(lat, lon); if (u) return [u.zone + u.band + '  ' + Math.round(u.E) + 'mE', '     ' + Math.round(u.N) + 'mN']; mode = 'DD'; }
+  if (mode === 'MGRS') { const m = toMGRS(lat, lon); if (m) return [m.gzd + ' ' + m.sq, m.e + ' ' + m.n]; mode = 'DD'; }
+  return [dms(lat, 'N', 'S', mode), dms(lon, 'E', 'W', mode)];
+}
+const coordText = (lat, lon) => { const l = coordLines(lat, lon); return (S.fmt === 'DD' ? lat.toFixed(6) + ', ' + lon.toFixed(6) : l.join(S.fmt === 'MGRS' ? ' ' : '  ').replace(/\s+/g, ' ').trim()); };
+function parseCoord(str) {
+  const s = str.toUpperCase().replace(/[°º'′"″,;]/g, ' ');
+  const toks = s.match(/-?\d+(?:\.\d+)?|[NSEW]/g); if (!toks) return null;
+  const groups = []; let cur = { n: [], h: null }, pendingH = null;
+  for (const t of toks) {
+    if (/[NSEW]/.test(t)) {
+      if (cur.n.length && cur.h) { groups.push(cur); cur = { n: [], h: null }; pendingH = t; }
+      else if (cur.n.length) { cur.h = t; groups.push(cur); cur = { n: [], h: null }; }
+      else pendingH = t;
+    } else {
+      if (pendingH && !cur.n.length) { cur.h = pendingH; pendingH = null; }
+      cur.n.push(parseFloat(t));
+    }
+  }
+  if (cur.n.length) groups.push(cur);
+  let g = groups;
+  if (g.length === 1 && !g[0].h) { const n = g[0].n; const k = n.length / 2; if (![1, 2, 3].includes(k)) return null; g = [{ n: n.slice(0, k) }, { n: n.slice(k) }]; }
+  if (g.length !== 2) return null;
+  const val = gr => { const [d, m = 0, sec = 0] = gr.n; if (gr.n.length > 3) return NaN; const sgn = d < 0 || gr.h === 'S' || gr.h === 'W' ? -1 : 1; return sgn * (Math.abs(d) + m / 60 + sec / 3600); };
+  let a = val(g[0]), b = val(g[1]);
+  if (g[0].h === 'E' || g[0].h === 'W') [a, b] = [b, a];
+  if (isNaN(a) || isNaN(b) || Math.abs(a) > 90 || Math.abs(b) > 180) return null;
+  return { lat: a, lon: b };
+}
+
+// ---------- geodesy ----------
+function distance(a, b) {
+  const R = 6371008.8, dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function bearing(a, b) {
+  const y = Math.sin((b.lon - a.lon) * rad) * Math.cos(b.lat * rad);
+  const x = Math.cos(a.lat * rad) * Math.sin(b.lat * rad) - Math.sin(a.lat * rad) * Math.cos(b.lat * rad) * Math.cos((b.lon - a.lon) * rad);
+  return wrap360(Math.atan2(y, x) * deg);
+}
+
+// ---------- sun & moon (after SunCalc, V. Agafonkin, BSD) ----------
+const SUN = (() => {
+  const dayMs = 864e5, J1970 = 2440588, J2000 = 2451545, e = rad * 23.4397, J0 = 0.0009;
+  const toDays = d => d.valueOf() / dayMs - 0.5 + J1970 - J2000;
+  const fromJ = j => new Date((j + 0.5 - J1970) * dayMs);
+  const M = d => rad * (357.5291 + 0.98560028 * d);
+  const L = m => m + rad * (1.9148 * Math.sin(m) + 0.02 * Math.sin(2 * m) + 0.0003 * Math.sin(3 * m)) + rad * 102.9372 + Math.PI;
+  const dec = l => Math.asin(Math.sin(e) * Math.sin(l));
+  const ra = l => Math.atan2(Math.sin(l) * Math.cos(e), Math.cos(l));
+  function pos(date, lat, lon) {
+    const lw = rad * -lon, phi = rad * lat, d = toDays(date), m = M(d), l = L(m), dc = dec(l);
+    const H = rad * (280.16 + 360.9856235 * d) - lw - ra(l);
+    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dc) * Math.cos(phi));
+    const alt = Math.asin(Math.sin(phi) * Math.sin(dc) + Math.cos(phi) * Math.cos(dc) * Math.cos(H));
+    return { az: wrap360(az * deg + 180), alt: alt * deg };
+  }
+  function times(date, lat, lon) {
+    const lw = rad * -lon, phi = rad * lat, d = toDays(date);
+    const n = Math.round(d - J0 - lw / (2 * Math.PI));
+    const ds = J0 + lw / (2 * Math.PI) + n, m = M(ds), l = L(m), dc = dec(l);
+    const Jnoon = J2000 + ds + 0.0053 * Math.sin(m) - 0.0069 * Math.sin(2 * l);
+    const at = h => {
+      const c = (Math.sin(h * rad) - Math.sin(phi) * Math.sin(dc)) / (Math.cos(phi) * Math.cos(dc));
+      if (c < -1 || c > 1) return [null, null, c < -1 ? 'up' : 'down'];
+      const w = Math.acos(c), a = J0 + (w + lw) / (2 * Math.PI) + n;
+      const Jset = J2000 + a + 0.0053 * Math.sin(m) - 0.0069 * Math.sin(2 * l);
+      return [fromJ(Jnoon - (Jset - Jnoon)), fromJ(Jset)];
+    };
+    const r = at(-0.833), c = at(-6), g = at(6);
+    return { noon: fromJ(Jnoon), rise: r[0], set: r[1], polar: r[2], dawn: c[0], dusk: c[1], goldenEnd: g[0], golden: g[1] };
+  }
+  function moon(date) {
+    const syn = 29.530588853, jd = date.valueOf() / dayMs + 2440587.5;
+    const age = (((jd - 2451550.1) / syn) % 1 + 1) % 1;
+    const illum = (1 - Math.cos(2 * Math.PI * age)) / 2;
+    const names = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
+    return { age, illum, name: names[Math.round(age * 8) % 8], days: age * syn };
+  }
+  return { pos, times, moon };
+})();
+
+// ---------- canvas helpers ----------
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let C = {};
+function readColors() { for (const k of ['bg','panel','panel2','line','ink','dim','faint','acc','cy','sun','ok','warn','bad','moon']) C[k] = cssVar('--' + k); }
+function fitCanvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cv._dirty = true; }
+  return { w, h, dpr, ctx: cv.getContext('2d') };
+}
+
+// ---------- compass dial ----------
+const dial = $('dial');
+let cardImg = null, cardKey = '';
+function buildCard(size) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'), c = size / 2, R = size / 2 * 0.96;
+  g.translate(c, c);
+  // bezel
+  const grd = g.createRadialGradient(0, 0, R * 0.2, 0, 0, R);
+  grd.addColorStop(0, C.panel); grd.addColorStop(1, C.bg);
+  g.fillStyle = grd; g.beginPath(); g.arc(0, 0, R, 0, 2 * Math.PI); g.fill();
+  g.strokeStyle = C.line; g.lineWidth = size * 0.004; g.stroke();
+  g.beginPath(); g.arc(0, 0, R * 0.74, 0, 2 * Math.PI); g.stroke();
+  // ticks
+  for (let i = 0; i < 360; i++) {
+    const big = i % 10 === 0, mid = i % 5 === 0;
+    if (!mid && i % 2) continue;
+    const len = big ? R * 0.085 : mid ? R * 0.055 : R * 0.03;
+    g.save(); g.rotate(i * rad);
+    g.strokeStyle = i === 0 ? C.acc : big ? C.ink : mid ? C.dim : C.faint;
+    g.lineWidth = size * (big ? 0.0065 : 0.0035);
+    g.beginPath(); g.moveTo(0, -R * 0.985); g.lineTo(0, -R * 0.985 + len); g.stroke();
+    g.restore();
+  }
+  // numbers
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < 360; i += 30) {
+    if (i % 90 === 0) continue;
+    g.save(); g.rotate(i * rad);
+    g.fillStyle = C.dim; g.font = `600 ${size * 0.042}px JetBrains Mono, monospace`;
+    g.fillText(String(i), 0, -R * 0.82); g.restore();
+  }
+  // cardinals
+  const cards = [['N', 0], ['E', 90], ['S', 180], ['W', 270]];
+  for (const [t, a] of cards) {
+    g.save(); g.rotate(a * rad);
+    g.fillStyle = t === 'N' ? C.acc : C.ink;
+    g.font = `700 ${size * (t === 'N' ? 0.1 : 0.08)}px Rajdhani, sans-serif`;
+    g.fillText(t, 0, -R * 0.81); g.restore();
+  }
+  for (const [t, a] of [['NE', 45], ['SE', 135], ['SW', 225], ['NW', 315]]) {
+    g.save(); g.rotate(a * rad); g.fillStyle = C.faint; g.font = `700 ${size * 0.04}px Rajdhani, sans-serif`;
+    g.fillText(t, 0, -R * 0.66); g.restore();
+  }
+  // inner rose
+  for (let k = 0; k < 8; k++) {
+    g.save(); g.rotate(k * 45 * rad);
+    const L = k % 2 ? R * 0.42 : R * 0.6, W = k % 2 ? R * 0.045 : R * 0.07;
+    g.beginPath(); g.moveTo(0, -L); g.lineTo(W, 0); g.lineTo(0, 0); g.closePath();
+    g.fillStyle = k === 0 ? C.acc : C.line; g.fill();
+    g.beginPath(); g.moveTo(0, -L); g.lineTo(-W, 0); g.lineTo(0, 0); g.closePath();
+    g.fillStyle = k === 0 ? shade(C.acc) : C.panel2; g.fill();
+    g.restore();
+  }
+  g.beginPath(); g.arc(0, 0, R * 0.3, 0, 2 * Math.PI); g.fillStyle = C.bg; g.fill(); g.strokeStyle = C.line; g.lineWidth = size * 0.004; g.stroke();
+  return cv;
+}
+function shade(hex) { const m = hex.match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i); if (!m) return hex; return '#' + m.slice(1).map(x => Math.round(parseInt(x, 16) * 0.62).toString(16).padStart(2, '0')).join(''); }
+
+function marker(g, R, a, color, kind) {
+  g.save(); g.rotate(a * rad);
+  g.fillStyle = color; g.strokeStyle = color;
+  if (kind === 'sun') {
+    g.beginPath(); g.arc(0, -R * 1.0, R * 0.04, 0, 2 * Math.PI); g.fill();
+    g.lineWidth = R * 0.012;
+    for (let i = 0; i < 8; i++) { g.save(); g.translate(0, -R); g.rotate(i * Math.PI / 4); g.beginPath(); g.moveTo(0, R * 0.058); g.lineTo(0, R * 0.082); g.stroke(); g.restore(); }
+  } else if (kind === 'wp') {
+    g.beginPath(); g.moveTo(0, -R * 1.07); g.lineTo(R * 0.05, -R * 0.98); g.lineTo(0, -R * 0.89); g.lineTo(-R * 0.05, -R * 0.98); g.closePath(); g.fill();
+  } else if (kind === 'lock') {
+    g.beginPath(); g.moveTo(-R * 0.045, -R * 1.07); g.lineTo(R * 0.045, -R * 1.07); g.lineTo(0, -R * 0.94); g.closePath(); g.fill();
+  } else if (kind === 'crs') {
+    g.lineWidth = R * 0.018; g.beginPath(); g.moveTo(0, -R * 0.72); g.lineTo(0, -R * 0.5); g.stroke();
+    g.beginPath(); g.moveTo(0, -R * 0.74); g.lineTo(R * 0.035, -R * 0.66); g.lineTo(-R * 0.035, -R * 0.66); g.closePath(); g.fill();
+  }
+  g.restore();
+}
+
+function drawDial() {
+  const { w, ctx: g } = fitCanvas(dial);
+  const size = w, c = size / 2, R = size / 2 * 0.86;
+  const key = size + (S.night ? 'n' : 'd');
+  if (key !== cardKey) { cardImg = buildCard(Math.round(R * 2 / 0.96)); cardKey = key; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, size, size);
+  const h = dispHeading();
+  g.save(); g.translate(c, c);
+  g.save(); g.rotate(-(h ?? 0) * rad);
+  g.drawImage(cardImg, -cardImg.width / 2, -cardImg.height / 2);
+  // dynamic markers on card (world-fixed bearings)
+  const sp = sunNow();
+  if (sp) marker(g, R, refAz(sp.az), sp.alt > 0 ? C.sun : C.faint, 'sun');
+  const tg = targetInfo();
+  if (tg) marker(g, R, refAz(tg.brgTrue), C.cy, 'wp');
+  if (st.lock != null) marker(g, R, st.lock, C.acc, 'lock');
+  if (st.loc && st.loc.spd > 1 && st.loc.crs != null) marker(g, R, refAz(st.loc.crs), C.ok, 'crs');
+  g.restore();
+  // locked bearing deviation arc
+  if (st.lock != null && h != null) {
+    const d = wrap180(st.lock - h);
+    g.beginPath(); g.strokeStyle = C.acc; g.globalAlpha = 0.55; g.lineWidth = R * 0.03;
+    g.arc(0, 0, R * 1.04, -Math.PI / 2, -Math.PI / 2 + d * rad, d < 0); g.stroke(); g.globalAlpha = 1;
+  }
+  // lubber line
+  g.fillStyle = C.ink;
+  g.beginPath(); g.moveTo(0, -R * 1.02); g.lineTo(R * 0.06, -R * 1.14); g.lineTo(-R * 0.06, -R * 1.14); g.closePath(); g.fill();
+  g.fillRect(-R * 0.006, -R * 1.0, R * 0.012, R * 0.12);
+  // level bubble
+  const lv = R * 0.26, tilt = Math.hypot(st.pitch, st.roll), k = Math.min(1, 12 / Math.max(12, tilt));
+  let bx = -st.roll / 12 * lv * 0.8 * k, by = -st.pitch / 12 * lv * 0.8 * k;
+  const bm = Math.hypot(bx, by); if (bm > lv * 0.8) { bx *= lv * 0.8 / bm; by *= lv * 0.8 / bm; }
+  const level = tilt < 2;
+  g.strokeStyle = C.faint; g.lineWidth = R * 0.008;
+  g.beginPath(); g.moveTo(-lv, 0); g.lineTo(lv, 0); g.moveTo(0, -lv); g.lineTo(0, lv); g.stroke();
+  g.beginPath(); g.arc(0, 0, lv * 0.22, 0, 2 * Math.PI); g.stroke();
+  g.beginPath(); g.arc(bx, by, lv * 0.17, 0, 2 * Math.PI);
+  g.fillStyle = level ? C.ok : C.ink; g.globalAlpha = level ? 0.95 : 0.8; g.fill(); g.globalAlpha = 1;
+  g.restore();
+}
+
+// ---------- heading pipeline ----------
+const refAz = trueAz => S.north === 'true' ? trueAz : wrap360(trueAz - (effDecl() ?? 0)); // convert a TRUE bearing into display reference
+function effDecl() { return st.decl != null ? st.decl : (S.decl != null && S.decl !== '' ? +S.decl : null); }
+function dispHeading() {  // smoothed heading in display reference
+  if (st.sm == null) return null;
+  return S.north === 'true' && effDecl() != null ? wrap360(st.sm + effDecl()) : st.sm;
+}
+const SMK = { low: 0.35, med: 0.16, high: 0.07 };
+function stepHeading() {
+  if (st.raw == null) return;
+  if (st.sm == null) { st.sm = st.raw; return; }
+  st.sm = wrap360(st.sm + wrap180(st.raw - st.sm) * SMK[S.smooth]);
+}
+
+// ---------- native/web bridge ----------
+const N = window.N = {
+  h(az, p, r, acc, field, up) { st.raw = az; st.pitch = p; st.roll = r; st.acc = acc; st.field = field; st.upright = up; lastSensor = Date.now(); },
+  loc(o) { onLoc(o); },
+  sats(a) { st.sats = a.map(x => ({ c: x[0], id: x[1], cn: x[2], az: x[3], el: x[4], used: !!x[5] })); st.satT = Date.now(); renderSky(); },
+  pres(p) { st.pres = p; },
+  perm(has, fine, enabled) { st.perm = { has, fine, enabled }; renderPerm(); },
+  sensors(o) { st.sensors = o; },
+  resume() {},
+  back() {
+    if (openSheet) { closeSheets(); return true; }
+    if (curView !== 'compass') { show('compass'); return true; }
+    return false;
+  }
+};
+let lastSensor = 0;
+
+function onLoc(o) {
+  const prev = st.loc;
+  st.loc = o;
+  if (o.decl != null) st.decl = o.decl;
+  if (o.spd == null && prev && o.t > prev.t && !o.stale) { // derive speed (web)
+    const dt = (o.t - prev.t) / 1000; if (dt > 0 && dt < 30) o.spd = distance(prev, o) / dt;
+  }
+  if (!o.stale) tripAdd(o);
+  renderLoc(); renderWp();
+}
+
+// ---------- web sensors ----------
+function startWeb() {
+  const go = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.watchPosition(p => {
+        const c = p.coords;
+        onLoc({ lat: c.latitude, lon: c.longitude, acc: c.accuracy, alt: c.altitude, vacc: c.altitudeAccuracy, spd: c.speed, crs: c.heading != null && !isNaN(c.heading) ? c.heading : null, t: p.timestamp, src: 'browser' });
+        st.perm = { has: true, enabled: true }; renderPerm();
+      }, err => { st.perm = { has: err.code !== 1, enabled: err.code !== 2, msg: err.message }; renderPerm(); }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
+    }
+    const onOri = e => {
+      let a;
+      if (e.webkitCompassHeading != null) a = e.webkitCompassHeading;
+      else if (e.absolute || e.type === 'deviceorientationabsolute') {
+        if (e.alpha == null) return;
+        const b = e.beta || 0, g = e.gamma || 0;
+        const up = Math.abs(b) > 55;
+        if (!up) a = 360 - e.alpha;
+        else { // heading of the back of the device (W3C spec example)
+          const x = b * rad, y = g * rad, z = e.alpha * rad, cX = Math.cos(x), cY = Math.cos(y), cZ = Math.cos(z), sX = Math.sin(x), sY = Math.sin(y), sZ = Math.sin(z);
+          const Vx = -cZ * sY - sZ * sX * cY, Vy = -sZ * sY + cZ * sX * cY;
+          a = Math.atan2(Vx, Vy) * deg;
+        }
+        a += (screen.orientation && screen.orientation.angle) || 0;
+      } else return;
+      N.h(wrap360(a), e.beta || 0, e.gamma || 0, -1, null, Math.abs(e.beta || 0) > 55);
+    };
+    if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onOri);
+    else window.addEventListener('deviceorientation', onOri);
+  };
+  const DOE = window.DeviceOrientationEvent;
+  if (DOE && typeof DOE.requestPermission === 'function') DOE.requestPermission().then(go, go); else go();
+}
+
+// ---------- demo (desktop preview) ----------
+function startDemo() {
+  const base = { lat: 40.3428, lon: -105.6836 }; let t0 = Date.now(), i = 0;
+  st.sensors = { baro: true }; st.perm = { has: true, enabled: true };
+  setInterval(() => { const t = (Date.now() - t0) / 1000; N.h(wrap360(232 + 24 * Math.sin(t / 6) + 8 * Math.sin(t * 1.3)), 3 * Math.sin(t / 2), 2 * Math.cos(t / 3), 3, 48.6, false); }, 33);
+  setInterval(() => {
+    i++; const lat = base.lat + i * 0.0000075 + 0.000004 * Math.sin(i / 5), lon = base.lon + i * 0.0000105;
+    onLoc({ lat, lon, acc: 4 + Math.random() * 2, alt: 2860 + i * 0.4, vacc: 6, spd: 1.4 + Math.random() * 0.3, crs: 56, t: Date.now(), src: 'gps', decl: 7.9 });
+    N.pres(718.2 - i * 0.05);
+  }, 1000);
+  const sats = []; const cs = [1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 6, 6, 6, 6, 6, 5, 5, 5, 5, 4, 2];
+  cs.forEach((c, k) => sats.push([c, 3 + k * 2, 18 + ((k * 37) % 30), (k * 67) % 360, 8 + ((k * 23) % 80), k % 4 !== 3 ? 1 : 0]));
+  setInterval(() => N.sats(sats.map(s => [s[0], s[1], +(s[2] + Math.random() * 2).toFixed(1), (s[3] + Date.now() / 60000) % 360, s[4], s[5]])), 1000);
+  if (!st.target && !waypoints.length) {
+    waypoints = [{ id: 1, name: 'Trailhead parking', lat: 40.3122, lon: -105.6455, t: Date.now() - 864e5 }, { id: 2, name: 'Sky Pond', lat: 40.2787, lon: -105.6683, t: Date.now() }];
+    st.target = { id: 2, name: 'Sky Pond', lat: 40.2787, lon: -105.6683 };
+  }
+}
+
+// ---------- render: compass ----------
+let lastQuadT = 0;
+function renderCompass() {
+  const h = dispHeading();
+  if (h == null) { $('hdg').innerHTML = '---<sup>°</sup>'; $('cardTxt').textContent = '--'; }
+  else {
+    $('hdg').innerHTML = pad(Math.round(h) % 360, 3) + '<sup>°</sup>';
+    $('cardTxt').textContent = cardinal(h);
+    const q = Math.floor(wrap360(h + 45) / 90);
+    if (S.haptic && st.lastQuad != null && q !== st.lastQuad && AND && Date.now() - lastQuadT > 300) { AND.vibrate(18); lastQuadT = Date.now(); }
+    st.lastQuad = q;
+  }
+  const isTrue = S.north === 'true' && effDecl() != null;
+  $('refBtn').textContent = isTrue ? 'TRUE' : 'MAG';
+  $('sField').textContent = st.field ? Math.round(st.field) + 'µT' : '--';
+  const accTxt = ['Unrel', 'Low', 'Med', 'High'][st.acc];
+  $('sCal').textContent = accTxt || '--';
+  $('sCal').style.color = st.acc === 3 ? C.ok : st.acc === 2 ? C.ink : st.acc >= 0 ? C.warn : '';
+  $('sPitch').textContent = Math.round(st.pitch) + '°';
+  $('sRoll').textContent = Math.round(st.roll) + '°';
+  const d = effDecl();
+  $('sDecl').textContent = d == null ? '--' : Math.abs(d).toFixed(1) + '°' + (d >= 0 ? 'E' : 'W');
+  const sp = sunNow();
+  $('sSun').textContent = sp ? pad(Math.round(refAz(sp.az)) % 360, 3) + '°' : '--';
+  $('sCourse').textContent = st.loc && st.loc.crs != null && st.loc.spd > 0.8 ? pad(Math.round(refAz(st.loc.crs)) % 360, 3) + '°' : '--';
+  const calOn = st.acc >= 0 && st.acc <= 1 && !calDismissed;
+  $('calBanner').classList.toggle('on', calOn);
+  // nav
+  const tg = targetInfo();
+  $('navCard').classList.toggle('on', !!st.target);
+  if (st.target) {
+    $('navName').textContent = st.target.name;
+    if (tg) {
+      const b = refAz(tg.brgTrue);
+      $('navDist').textContent = fmtDist(tg.dist);
+      $('navBrg').textContent = pad(Math.round(b) % 360, 3) + '°';
+      const spd = st.loc && st.loc.spd > 0.5 ? st.loc.spd : null;
+      $('navEta').textContent = spd ? etaStr(tg.dist / spd) : '--';
+      if (h != null) {
+        const off = wrap180(b - h);
+        $('navTurn').textContent = tg.dist < 15 ? 'You have arrived' : Math.abs(off) < 5 ? '▲ Straight ahead' : (off > 0 ? 'Turn right ' : 'Turn left ') + Math.abs(Math.round(off)) + '°';
+      } else $('navTurn').textContent = '';
+    } else { $('navDist').textContent = '--'; $('navBrg').textContent = '--'; $('navEta').textContent = '--'; $('navTurn').textContent = 'Waiting for GPS fix…'; }
+  }
+  $('lockTxt').textContent = st.lock != null ? 'Locked ' + pad(Math.round(st.lock), 3) + '° ✕' : 'Lock bearing';
+}
+let calDismissed = false;
+function etaStr(sec) { if (sec < 60) return '<1m'; const h = Math.floor(sec / 3600), m = Math.round(sec % 3600 / 60); return h ? h + 'h' + pad(m) + 'm' : m + 'm'; }
+function targetInfo() {
+  if (!st.target || !st.loc) return null;
+  return { dist: distance(st.loc, st.target), brgTrue: bearing(st.loc, st.target) };
+}
+let sunCache = { t: 0, v: null };
+function sunNow() {
+  if (!st.loc) return null;
+  if (Date.now() - sunCache.t > 10000 || !sunCache.v) sunCache = { t: Date.now(), v: SUN.pos(new Date(), st.loc.lat, st.loc.lon) };
+  return sunCache.v;
+}
+
+// ---------- render: permission / fix ----------
+function renderPerm() {
+  const p = st.perm, b = $('permBanner');
+  if (!p) { b.classList.remove('on'); return; }
+  if (!p.has) { $('permMsg').textContent = 'Allow location for true north, GPS and sun.'; $('permBtn').textContent = 'Allow'; b.classList.add('on'); }
+  else if (p.enabled === false) { $('permMsg').textContent = 'GPS is switched off.'; $('permBtn').textContent = AND ? 'Turn on' : 'Retry'; b.classList.add('on'); }
+  else b.classList.remove('on');
+}
+function renderFix() {
+  const l = st.loc, dot = $('fixDot'), used = st.sats.filter(s => s.used).length;
+  let txt = 'No fix', cls = 'dot bad';
+  if (l) {
+    const age = (Date.now() - l.t) / 1000;
+    if (age > 30 || l.stale) { txt = 'Last fix ' + (age < 3600 ? Math.round(age / 60) + 'm' : Math.round(age / 3600) + 'h') + ' ago'; cls = 'dot warn'; }
+    else { txt = (l.src === 'network' ? 'Net' : used >= 4 ? (l.alt != null ? '3D' : '2D') : 'Fix') + ' ±' + fmtDist(l.acc).replace(' ', ''); cls = l.acc <= 15 ? 'dot ok' : 'dot warn'; }
+  } else if (st.perm && !st.perm.has) txt = 'No permission';
+  else if (st.sats.length) txt = 'Searching ' + used + '/' + st.sats.length;
+  $('fixTxt').textContent = txt; dot.className = cls;
+}
+
+// ---------- render: location ----------
+function baroAlt() { return st.pres ? 44330 * (1 - Math.pow(st.pres / (+S.qnh || 1013.25), 1 / 5.255)) : null; }
+function renderLoc() {
+  renderFix();
+  const l = st.loc;
+  $('fmtBtn').textContent = S.fmt;
+  if (l) {
+    const [a, b] = coordLines(l.lat, l.lon);
+    $('coordA').textContent = a; $('coordB').textContent = b;
+    $('coordA').classList.toggle('small', S.fmt === 'DMS'); $('coordB').classList.toggle('small', S.fmt === 'DMS');
+    const age = Math.round((Date.now() - l.t) / 1000);
+    $('coordSub').textContent = `±${fmtDist(l.acc)} · ${l.src || 'gps'} · ${age < 2 ? 'now' : age < 120 ? age + 's ago' : Math.round(age / 60) + ' min ago'}`;
+    const ap = altParts(l.alt); $('tAlt').innerHTML = esc(ap[0]) + '<small>' + ap[1] + '</small>';
+    $('tAltS').textContent = l.vacc ? '±' + altStr(l.vacc) + ' vertical' : 'above ellipsoid';
+    const sp = spdParts(l.spd); $('tSpd').innerHTML = esc(sp[0]) + '<small>' + sp[1] + '</small>';
+    $('tCrs').textContent = l.crs != null && l.spd > 0.8 ? pad(Math.round(refAz(l.crs)) % 360, 3) + '° ' + cardinal(refAz(l.crs)) : '--';
+    $('tAcc').textContent = '±' + fmtDist(l.acc);
+    $('tAccS').textContent = l.acc <= 5 ? 'excellent' : l.acc <= 15 ? 'good' : l.acc <= 50 ? 'fair' : 'poor';
+  }
+  const ba = baroAlt();
+  if (ba != null) { const p = altParts(ba); $('tBaro').innerHTML = esc(p[0]) + '<small>' + p[1] + '</small>'; $('tBaroS').textContent = st.pres.toFixed(1) + ' hPa'; }
+  else $('tBaroS').textContent = st.sensors.baro === false || !AND ? 'no barometer' : 'reading…';
+  const used = st.sats.filter(s => s.used).length;
+  $('tSat').textContent = st.sats.length ? used + ' / ' + st.sats.length : '--';
+  $('tSatS').textContent = AND || DEMO ? 'in use / visible' : 'Android app only';
+  renderSun();
+}
+function renderSun() {
+  const l = st.loc; if (!l) return;
+  const now = new Date(), noon = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  const t = SUN.times(noon, l.lat, l.lon), p = SUN.pos(now, l.lat, l.lon), m = SUN.moon(now);
+  $('sDawn').textContent = tStr(t.dawn); $('sRise').textContent = tStr(t.rise); $('sNoon').textContent = tStr(t.noon);
+  $('sGold').textContent = tStr(t.golden); $('sSet').textContent = tStr(t.set); $('sDusk').textContent = tStr(t.dusk);
+  $('sAz').textContent = pad(Math.round(refAz(p.az)) % 360, 3) + '°'; $('sAlt').textContent = p.alt.toFixed(1) + '°';
+  $('sClock').textContent = tStr(now);
+  $('dayLen').textContent = t.rise && t.set ? 'Daylight ' + durStr(t.set - t.rise).replace(/:\d\d$/, '').replace(':', 'h ') + 'm' : t.polar === 'up' ? 'Midnight sun' : t.polar === 'down' ? 'Polar night' : '';
+  $('moonName').textContent = m.name;
+  $('moonSub').textContent = Math.round(m.illum * 100) + '% lit · day ' + m.days.toFixed(1) + ' of 29.5';
+  drawSunArc(t, p, now); drawMoon(m);
+}
+function drawSunArc(t, p, now) {
+  const cv = $('sunArc'), { w, h, dpr, ctx: g } = fitCanvas(cv);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
+  const hz = h * 0.68, pad = 16 * dpr, amp = h * 0.56, depth = h * 0.24;
+  const mid = new Date(now); mid.setHours(0, 0, 0, 0);
+  const x = d => pad + (w - 2 * pad) * ((d - mid) / 864e5);
+  // altitude curve through the day
+  g.beginPath();
+  const pts = [];
+  for (let i = 0; i <= 96; i++) { const d = new Date(+mid + i * 9e5); const a = SUN.pos(d, st.loc.lat, st.loc.lon).alt; pts.push([x(d), hz - (a > 0 ? a / 90 * amp : a / 90 * depth * 3.2)]); }
+  const grd = g.createLinearGradient(0, hz - amp, 0, hz);
+  grd.addColorStop(0, C.sun + '55'); grd.addColorStop(1, C.sun + '00');
+  g.save(); g.beginPath(); g.rect(0, 0, w, hz); g.clip();
+  g.beginPath(); g.moveTo(pts[0][0], hz); pts.forEach(q => g.lineTo(q[0], q[1])); g.lineTo(pts[pts.length - 1][0], hz); g.closePath(); g.fillStyle = grd; g.fill();
+  g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.strokeStyle = C.sun; g.lineWidth = 2 * dpr; g.stroke();
+  g.restore();
+  g.save(); g.beginPath(); g.rect(0, hz, w, h); g.clip();
+  g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.strokeStyle = C.faint; g.setLineDash([4 * dpr, 4 * dpr]); g.lineWidth = 1.5 * dpr; g.stroke();
+  g.restore();
+  g.strokeStyle = C.line; g.lineWidth = 1 * dpr; g.beginPath(); g.moveTo(0, hz); g.lineTo(w, hz); g.stroke();
+  // hour labels
+  g.fillStyle = C.dim; g.font = `600 ${11 * dpr}px JetBrains Mono, monospace`; g.textAlign = 'center';
+  for (const hr of [0, 6, 12, 18, 24]) g.fillText(pad2(hr % 24) + ':00', Math.min(w - pad * 1.6, Math.max(pad * 1.6, x(+mid + hr * 36e5))), h - 4 * dpr);
+  // now
+  const nx = x(now), ny = hz - (p.alt > 0 ? p.alt / 90 * amp : p.alt / 90 * depth * 3.2);
+  g.strokeStyle = C.ink; g.globalAlpha = .25; g.beginPath(); g.moveTo(nx, 4); g.lineTo(nx, h - 16 * dpr); g.stroke(); g.globalAlpha = 1;
+  g.beginPath(); g.arc(nx, ny, 7 * dpr, 0, 2 * Math.PI); g.fillStyle = p.alt > 0 ? C.sun : C.dim; g.fill();
+  if (p.alt > 0) { g.beginPath(); g.arc(nx, ny, 12 * dpr, 0, 2 * Math.PI); g.strokeStyle = C.sun; g.globalAlpha = .4; g.lineWidth = 2 * dpr; g.stroke(); g.globalAlpha = 1; }
+}
+const pad2 = n => String(n).padStart(2, '0');
+function drawMoon(m) {
+  const cv = $('moonC'), g = cv.getContext('2d'), r = 44, c = 48;
+  g.clearRect(0, 0, 96, 96);
+  g.beginPath(); g.arc(c, c, r, 0, 2 * Math.PI); g.fillStyle = C.panel2; g.fill();
+  // lit portion: terminator ellipse
+  const ph = m.age, k = Math.cos(2 * Math.PI * ph); // 1 new, -1 full
+  g.save(); g.beginPath(); g.arc(c, c, r, 0, 2 * Math.PI); g.clip();
+  g.fillStyle = C.moon;
+  g.beginPath();
+  const right = ph < 0.5; // waxing: right side lit (northern hemisphere)
+  g.arc(c, c, r, -Math.PI / 2, Math.PI / 2, !right);
+  g.ellipse(c, c, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, (k > 0) === right ? true : false);
+  g.fill(); g.restore();
+}
+
+// ---------- render: sky ----------
+const CONST = { 1: ['GPS', '#5aa9ff'], 2: ['SBAS', '#9aa3a0'], 3: ['GLONASS', '#ff6b6b'], 4: ['QZSS', '#c58bff'], 5: ['BeiDou', '#ffc94a'], 6: ['Galileo', '#3fd4c1'], 7: ['NavIC', '#ff9f43'], 0: ['Other', '#8d9892'] };
+const ccol = c => S.night ? ['#ff4433', '#b52a1f', '#ff7a66', '#ff5a40'][c % 4] : (CONST[c] || CONST[0])[1];
+function renderSky() {
+  if (curView !== 'sky') return;
+  const cv = $('sky'), { w, dpr, ctx: g } = fitCanvas(cv);
+  const c = w / 2, R = c * 0.86;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, w);
+  g.save(); g.translate(c, c);
+  const rot = st.skyTrackUp && dispHeading() != null ? -(st.sm || 0) * rad : 0;
+  const bg = g.createRadialGradient(0, 0, 0, 0, 0, R); bg.addColorStop(0, C.panel2); bg.addColorStop(1, C.panel);
+  g.beginPath(); g.arc(0, 0, R, 0, 2 * Math.PI); g.fillStyle = bg; g.fill();
+  g.strokeStyle = C.line; g.lineWidth = 1.2 * dpr;
+  for (const e of [0, 30, 60]) { g.beginPath(); g.arc(0, 0, R * (90 - e) / 90, 0, 2 * Math.PI); g.stroke(); }
+  g.save(); g.rotate(rot);
+  for (let a = 0; a < 360; a += 30) { g.save(); g.rotate(a * rad); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -R); g.globalAlpha = a % 90 ? .45 : 1; g.stroke(); g.restore(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const [t, a] of [['N', 0], ['E', 90], ['S', 180], ['W', 270]]) {
+    g.save(); g.rotate(a * rad); g.translate(0, -R - 14 * dpr); g.rotate(-a * rad - rot);
+    g.fillStyle = t === 'N' ? C.acc : C.dim; g.font = `700 ${15 * dpr}px Rajdhani, sans-serif`; g.fillText(t, 0, 0); g.restore();
+  }
+  g.restore();
+  g.fillStyle = C.faint; g.font = `600 ${10 * dpr}px JetBrains Mono, monospace`; g.textAlign = 'left';
+  g.fillText('30°', 4 * dpr, -R * 60 / 90 + 8 * dpr); g.fillText('60°', 4 * dpr, -R * 30 / 90 + 8 * dpr);
+  const sats = st.sats.filter(s => s.el > 0 || s.az > 0);
+  for (const s of sats.sort((a, b) => a.used - b.used)) {
+    const rr = R * (90 - Math.max(0, s.el)) / 90, a = s.az * rad + rot;
+    const x = Math.sin(a) * rr, y = -Math.cos(a) * rr, col = ccol(s.c), sz = (5 + Math.min(1, s.cn / 45) * 5) * dpr;
+    g.beginPath(); g.arc(x, y, sz, 0, 2 * Math.PI);
+    if (s.used) { g.fillStyle = col; g.fill(); g.strokeStyle = C.bg; g.lineWidth = 1.5 * dpr; g.stroke(); }
+    else { g.strokeStyle = col; g.lineWidth = 2 * dpr; g.globalAlpha = .75; g.stroke(); g.globalAlpha = 1; }
+    g.fillStyle = C.dim; g.font = `600 ${9.5 * dpr}px JetBrains Mono, monospace`; g.textAlign = 'center'; g.fillText(s.id, x, y + sz + 9 * dpr);
+  }
+  // you are here / heading
+  if (dispHeading() != null) {
+    g.save(); g.rotate((st.sm || 0) * rad + rot); g.fillStyle = C.acc; g.globalAlpha = .9;
+    g.beginPath(); g.moveTo(0, -12 * dpr); g.lineTo(6 * dpr, 6 * dpr); g.lineTo(0, 2 * dpr); g.lineTo(-6 * dpr, 6 * dpr); g.closePath(); g.fill(); g.restore();
+  }
+  if (!st.sats.length) {
+    g.fillStyle = C.dim; g.font = `600 ${15 * dpr}px Rajdhani, sans-serif`; g.textAlign = 'center';
+    g.fillText(AND || DEMO ? 'Searching for satellites…' : 'Satellite data needs the Android app', 0, 0);
+  }
+  g.restore();
+  // legend + bars
+  const by = {}; st.sats.forEach(s => { by[s.c] = by[s.c] || [0, 0]; by[s.c][0]++; if (s.used) by[s.c][1]++; });
+  $('legend').innerHTML = Object.keys(by).sort().map(k => `<span><i style="background:${ccol(+k)}"></i>${(CONST[k] || CONST[0])[0]} ${by[k][1]}/${by[k][0]}</span>`).join('') + (st.sats.length ? '<span>● used ○ visible</span>' : '');
+  const used = st.sats.filter(s => s.used);
+  $('kUsed').textContent = st.sats.length ? used.length : '--';
+  $('kVis').textContent = st.sats.length ? st.sats.length : '--';
+  const avg = used.length ? used.reduce((a, s) => a + s.cn, 0) / used.length : null;
+  $('kAvg').textContent = avg ? 'avg ' + avg.toFixed(0) + ' dB‑Hz in use' : 'avg signal --';
+  const top = [...st.sats].filter(s => s.cn > 0).sort((a, b) => b.used - a.used || b.cn - a.cn).slice(0, 24);
+  $('bars').innerHTML = top.length ? top.map(s => `<div class="bar${s.used ? '' : ' unused'}"><span class="n">${(CONST[s.c] || CONST[0])[0].slice(0, 3)} ${s.id}</span><div class="tr"><div style="width:${Math.min(100, s.cn / 50 * 100).toFixed(0)}%;background:${ccol(s.c)}"></div></div><span class="db">${s.cn.toFixed(0)}</span></div>`).join('') : `<div class="note">${AND || DEMO ? 'No signals yet. Step outside, away from buildings.' : 'Browsers can’t read GNSS satellite data. Install the Android build to see it.'}</div>`;
+}
+
+// ---------- waypoints ----------
+const arrowSvg = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l6 18-6-4-6 4z"/></svg>';
+function renderWp() {
+  if (curView !== 'wp') return;
+  const box = $('wpList');
+  if (!waypoints.length) {
+    box.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><div style="font-size:18px;color:var(--ink);font-weight:700">No saved points yet</div><div>Mark your car, camp or trailhead and True North will point you back to it.</div></div>`;
+    return;
+  }
+  const h = dispHeading();
+  box.innerHTML = waypoints.map(w => {
+    let dist = '--', brg = '', rot = 0;
+    if (st.loc) { const d = distance(st.loc, w), b = refAz(bearing(st.loc, w)); dist = fmtDist(d); brg = pad(Math.round(b) % 360, 3) + '° ' + cardinal(b); rot = h != null ? wrap360(b - h) : b; }
+    const act = st.target && st.target.id === w.id;
+    return `<div class="wp${act ? ' active' : ''}" data-id="${w.id}">
+      <div class="top"><div class="arrow"><svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${rot.toFixed(0)}deg)"><path d="M12 2l6 18-6-4-6 4z"/></svg></div>
+      <div class="info"><div class="nm">${esc(w.name)}</div><div class="meta">${esc(coordText(w.lat, w.lon))}</div></div>
+      <div class="dist">${esc(dist)}<small>${esc(brg)}</small></div></div>
+      <div class="wp-actions">
+        <button class="btn sm ${act ? '' : 'cy'}" data-a="go">${act ? 'Stop' : 'Navigate'}</button>
+        <button class="btn sm" data-a="map">Map</button>
+        <button class="btn sm" data-a="share">Share</button>
+        <button class="btn sm" data-a="del" aria-label="Delete">✕</button>
+      </div></div>`;
+  }).join('');
+}
+function wpById(id) { return waypoints.find(w => w.id === +id); }
+$('wpList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const w = wpById(b.closest('.wp').dataset.id); if (!w) return;
+  const a = b.dataset.a;
+  if (a === 'go') { setTarget(st.target && st.target.id === w.id ? null : w); if (st.target) show('compass'); }
+  else if (a === 'map') openMap(w.lat, w.lon, w.name);
+  else if (a === 'share') share(w.name + ': ' + w.lat.toFixed(6) + ', ' + w.lon.toFixed(6) + '\nhttps://maps.google.com/?q=' + w.lat.toFixed(6) + ',' + w.lon.toFixed(6));
+  else if (a === 'del') {
+    const idx = waypoints.indexOf(w); waypoints.splice(idx, 1); store.set('wps', waypoints);
+    if (st.target && st.target.id === w.id) setTarget(null);
+    renderWp(); toast('Deleted ' + w.name, 'Undo', () => { waypoints.splice(idx, 0, w); store.set('wps', waypoints); renderWp(); });
+  }
+});
+function setTarget(w) { st.target = w ? { id: w.id, name: w.name, lat: w.lat, lon: w.lon } : null; store.set('target', st.target); renderWp(); }
+let wpMode = 'here';
+function openWpSheet(mode) {
+  wpMode = mode; $('wpErr').textContent = '';
+  $('wpTitle').textContent = mode === 'here' ? 'Mark this spot' : 'Add by coordinates';
+  $('wpCoordBox').style.display = mode === 'here' ? 'none' : '';
+  $('wpName').value = mode === 'here' ? 'Point ' + (waypoints.length + 1) : '';
+  $('wpCoord').value = '';
+  if (mode === 'here' && !st.loc) { toast('No GPS fix yet'); return; }
+  openSheetEl('wpSheet');
+  setTimeout(() => (mode === 'here' ? $('wpName') : $('wpCoord')).focus(), 250);
+}
+$('wpOk').onclick = () => {
+  let pos;
+  if (wpMode === 'here') pos = st.loc && { lat: st.loc.lat, lon: st.loc.lon };
+  else { pos = parseCoord($('wpCoord').value); if (!pos) { $('wpErr').textContent = 'Couldn’t read that. Try 40.3428, -105.6836'; return; } }
+  if (!pos) { $('wpErr').textContent = 'No GPS fix yet.'; return; }
+  const name = $('wpName').value.trim() || 'Point ' + (waypoints.length + 1);
+  const w = { id: Date.now(), name, lat: pos.lat, lon: pos.lon, t: Date.now() };
+  waypoints.unshift(w); store.set('wps', waypoints); closeSheets(); renderWp(); toast('Saved ' + name);
+};
+$('wpCancel').onclick = closeSheets;
+
+// ---------- trip ----------
+let trip = store.get('trip', { on: false, pts: [], dist: 0, move: 0, max: 0, up: 0, dn: 0, start: null, lastAlt: null });
+let tripSaveT = 0;
+function tripAdd(o) {
+  if (!trip.on || o.acc > 30) return;
+  const alt = baroAlt() ?? o.alt;
+  const last = trip.pts[trip.pts.length - 1];
+  if (o.spd != null && o.acc < 20) trip.max = Math.max(trip.max, o.spd);
+  if (alt != null) {
+    if (trip.lastAlt == null) trip.lastAlt = alt;
+    const dA = alt - trip.lastAlt;
+    if (Math.abs(dA) >= 3) { if (dA > 0) trip.up += dA; else trip.dn -= dA; trip.lastAlt = alt; }
+  }
+  if (!last) { trip.pts.push([o.lat, o.lon, o.t]); return; }
+  const d = distance({ lat: last[0], lon: last[1] }, o), dt = (o.t - last[2]) / 1000;
+  if (d < Math.max(4, o.acc * 0.6)) { if (dt > 0 && dt < 10 && o.spd > 0.6) trip.move += dt * 1000; last[2] = o.t; return; }
+  trip.dist += d;
+  if (dt > 0 && dt < 120 && d / dt > 0.4) trip.move += dt * 1000;
+  trip.pts.push([+o.lat.toFixed(6), +o.lon.toFixed(6), o.t]);
+  if (trip.pts.length > 20000) trip.pts.splice(1, 1);
+  if (Date.now() - tripSaveT > 5000) { store.set('trip', trip); tripSaveT = Date.now(); }
+}
+function renderTrip() {
+  if (curView !== 'trip') return;
+  $('tripState').textContent = trip.on ? '● Recording' : trip.pts.length ? 'Paused' : 'Stopped';
+  $('tripState').style.color = trip.on ? C.bad : '';
+  $('tripGo').textContent = trip.on ? 'Pause' : trip.pts.length ? 'Resume' : 'Start';
+  $('trDist').textContent = fmtDist(trip.dist);
+  $('trMove').textContent = durStr(trip.move);
+  const avg = trip.move > 5000 ? trip.dist / (trip.move / 1000) : null;
+  $('trAvg').textContent = avg ? spdParts(avg).join(' ') : '--';
+  $('trMax').textContent = trip.max ? spdParts(trip.max).join(' ') : '--';
+  $('trUp').textContent = trip.up ? altStr(trip.up) : '--';
+  $('trDn').textContent = trip.dn ? altStr(trip.dn) : '--';
+  $('trPts').textContent = trip.pts.length + ' points' + (trip.start ? ' · ' + durStr(Date.now() - trip.start) + ' total' : '');
+  drawSpeedo(); drawTrack();
+}
+function drawSpeedo() {
+  const cv = $('speedo'), { w, h, dpr, ctx: g } = fitCanvas(cv);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h * 0.56, R = Math.min(w / 2 * 0.9, h * 0.5);
+  const ms = st.loc && (Date.now() - st.loc.t) < 10000 ? st.loc.spd || 0 : 0;
+  const [vs, unit] = spdParts(ms);
+  const conv = U() === 'imperial' ? 2.23694 : U() === 'nautical' ? 1.94384 : 3.6;
+  const slow = ms < 3.5 && trip.max < 4.5; // walking scale
+  const maxDisp = slow ? (U() === 'metric' ? 20 : 12) : (U() === 'imperial' ? 80 : U() === 'nautical' ? 40 : 120);
+  const max = maxDisp / conv;
+  const a0 = Math.PI * 0.85, a1 = Math.PI * 2.15, frac = Math.min(1, ms / max);
+  g.lineCap = 'round';
+  g.beginPath(); g.arc(cx, cy, R, a0, a1); g.strokeStyle = C.panel2; g.lineWidth = 16 * dpr; g.stroke();
+  const grd = g.createLinearGradient(cx - R, 0, cx + R, 0); grd.addColorStop(0, C.cy); grd.addColorStop(1, C.acc);
+  if (frac > 0.002) { g.beginPath(); g.arc(cx, cy, R, a0, a0 + (a1 - a0) * frac); g.strokeStyle = grd; g.lineWidth = 16 * dpr; g.stroke(); }
+  g.lineCap = 'butt';
+  for (let i = 0; i <= 8; i++) {
+    const a = a0 + (a1 - a0) * i / 8;
+    g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 16 * dpr), cy + Math.sin(a) * (R - 16 * dpr)); g.lineTo(cx + Math.cos(a) * (R - 24 * dpr), cy + Math.sin(a) * (R - 24 * dpr));
+    g.strokeStyle = C.faint; g.lineWidth = 2 * dpr; g.stroke();
+    if (i % 2 === 0 && i > 0 && i < 8) { g.fillStyle = C.dim; g.font = `600 ${11 * dpr}px JetBrains Mono, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(Math.round(maxDisp * i / 8), cx + Math.cos(a) * (R - 38 * dpr), cy + Math.sin(a) * (R - 38 * dpr)); }
+  }
+  if (trip.max) { const fm = Math.min(1, trip.max / max), a = a0 + (a1 - a0) * fm; g.beginPath(); g.arc(cx + Math.cos(a) * R, cy + Math.sin(a) * R, 5 * dpr, 0, 2 * Math.PI); g.fillStyle = C.acc; g.fill(); }
+  g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.font = `600 ${Math.round(R * 0.42)}px JetBrains Mono, monospace`; g.fillText(vs, cx, cy - R * 0.02);
+  g.fillStyle = C.dim; g.font = `700 ${14 * dpr}px Rajdhani, sans-serif`; g.fillText(unit.toUpperCase(), cx, cy + R * 0.2);
+}
+function drawTrack() {
+  const cv = $('track'), { w, h, dpr, ctx: g } = fitCanvas(cv);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
+  g.strokeStyle = C.line; g.lineWidth = 1;
+  for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(w * i / 6, 0); g.lineTo(w * i / 6, h); g.stroke(); }
+  for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, h * i / 4); g.lineTo(w, h * i / 4); g.stroke(); }
+  const P = trip.pts.slice(); if (st.loc && trip.on) P.push([st.loc.lat, st.loc.lon]);
+  if (P.length < 2) { $('trNote').style.display = ''; g.fillStyle = C.dim; g.font = `600 ${14 * dpr}px Rajdhani, sans-serif`; g.textAlign = 'center'; g.fillText(trip.on ? 'Move to draw your track' : 'Press Start to record a track', w / 2, h / 2); return; }
+  const lat0 = P[0][0] * rad, xs = P.map(p => p[1] * Math.cos(lat0)), ys = P.map(p => p[0]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const m = 22 * dpr, minSpan = 0.0004;
+  const sc = Math.min((w - 2 * m) / Math.max(maxX - minX, minSpan), (h - 2 * m) / Math.max(maxY - minY, minSpan));
+  const mx = (minX + maxX) / 2, my = (minY + maxY) / 2;
+  const X = i => w / 2 + (xs[i] - mx) * sc, Y = i => h / 2 - (ys[i] - my) * sc;
+  g.beginPath(); P.forEach((p, i) => i ? g.lineTo(X(i), Y(i)) : g.moveTo(X(i), Y(i)));
+  g.strokeStyle = C.acc; g.lineWidth = 3 * dpr; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
+  g.beginPath(); g.arc(X(0), Y(0), 6 * dpr, 0, 2 * Math.PI); g.fillStyle = C.ok; g.fill();
+  const L = P.length - 1; g.beginPath(); g.arc(X(L), Y(L), 7 * dpr, 0, 2 * Math.PI); g.fillStyle = C.ink; g.fill(); g.strokeStyle = C.acc; g.lineWidth = 3 * dpr; g.stroke();
+  // scale bar
+  const mPerUnit = 111320; $('trNote').style.display = ''; const barM = niceDist(((w * 0.28) / sc) * mPerUnit), barPx = barM / mPerUnit * sc;
+  g.fillStyle = C.dim; g.fillRect(m, h - m, barPx, 2 * dpr); g.font = `600 ${11 * dpr}px JetBrains Mono, monospace`; g.textAlign = 'left'; g.fillText(fmtDist(barM), m, h - m - 6 * dpr);
+}
+function niceDist(m) { const p = Math.pow(10, Math.floor(Math.log10(m))); const n = m / p; return (n >= 5 ? 5 : n >= 2 ? 2 : 1) * p; }
+$('tripGo').onclick = () => { trip.on = !trip.on; if (trip.on && !trip.start) trip.start = Date.now(); store.set('trip', trip); renderTrip(); toast(trip.on ? 'Recording trip' : 'Trip paused'); };
+$('tripReset').onclick = () => {
+  if (!trip.pts.length && !trip.dist) return;
+  const old = trip; trip = { on: false, pts: [], dist: 0, move: 0, max: 0, up: 0, dn: 0, start: null, lastAlt: null }; store.set('trip', trip); renderTrip();
+  toast('Trip reset', 'Undo', () => { trip = old; store.set('trip', trip); renderTrip(); });
+};
+
+// ---------- actions ----------
+function share(text) {
+  if (AND) AND.share(text);
+  else if (navigator.share) navigator.share({ text }).catch(() => {});
+  else copy(text);
+}
+function copy(text) {
+  if (AND) { AND.copy(text); toast('Copied'); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copied'), () => toast(text));
+}
+function openMap(lat, lon, label) {
+  if (AND) AND.openMap(lat, lon, label || 'Point');
+  else location.href = 'geo:' + lat + ',' + lon + '?q=' + lat + ',' + lon;
+}
+const locText = () => st.loc ? coordText(st.loc.lat, st.loc.lon) + (S.fmt !== 'DD' ? '\n' + st.loc.lat.toFixed(6) + ', ' + st.loc.lon.toFixed(6) : '') + '\nhttps://maps.google.com/?q=' + st.loc.lat.toFixed(6) + ',' + st.loc.lon.toFixed(6) : '';
+$('copyBtn').onclick = () => st.loc ? copy(coordText(st.loc.lat, st.loc.lon)) : toast('No GPS fix yet');
+$('shareBtn').onclick = () => st.loc ? share('My location: ' + locText()) : toast('No GPS fix yet');
+$('mapBtn').onclick = () => st.loc ? openMap(st.loc.lat, st.loc.lon, 'My location') : toast('No GPS fix yet');
+$('saveBtn').onclick = () => openWpSheet('here');
+$('markBtn').onclick = () => openWpSheet('here');
+$('wpMark').onclick = () => openWpSheet('here');
+$('wpEnter').onclick = () => openWpSheet('coords');
+$('navStop').onclick = () => setTarget(null);
+$('lockBtn').onclick = () => { const h = dispHeading(); st.lock = st.lock != null || h == null ? null : Math.round(h); if (AND && st.lock != null) AND.vibrate(25); };
+$('refBtn').onclick = () => { S.north = S.north === 'true' ? 'mag' : 'true'; saveS(); syncSettings(); if (S.north === 'true' && effDecl() == null) toast('No declination yet: needs a GPS fix'); };
+const FMTS = ['DD', 'DDM', 'DMS', 'UTM', 'MGRS'];
+$('fmtBtn').onclick = () => { S.fmt = FMTS[(FMTS.indexOf(S.fmt) + 1) % FMTS.length]; saveS(); syncSettings(); renderLoc(); renderWp(); };
+$('calX').onclick = () => { calDismissed = true; };
+$('permBtn').onclick = () => {
+  if (AND) { if (st.perm && st.perm.has && st.perm.enabled === false) AND.openLocationSettings(); else AND.requestPermission(); }
+  else startWeb();
+};
+$('skyRot').onclick = () => { st.skyTrackUp = !st.skyTrackUp; $('skyRot').textContent = st.skyTrackUp ? 'Heading up' : 'North up'; renderSky(); };
+
+// ---------- toast ----------
+let toastT;
+function toast(msg, act, fn) {
+  $('toastTxt').textContent = msg; const b = $('toastAct');
+  b.textContent = act || ''; b.style.display = act ? '' : 'none'; b.onclick = () => { fn && fn(); $('toast').classList.remove('on'); };
+  $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), act ? 4500 : 1800);
+}
+
+// ---------- sheets & settings ----------
+let openSheet = null;
+function openSheetEl(id) { closeSheets(); openSheet = id; $(id).classList.add('on'); $('scrim').classList.add('on'); }
+function closeSheets() { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); $('scrim').classList.remove('on'); openSheet = null; if (document.activeElement) document.activeElement.blur(); }
+$('scrim').onclick = closeSheets;
+$('gear').onclick = () => openSheetEl('settings');
+function syncSettings() {
+  document.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', S[seg.dataset.k] === b.dataset.o)));
+  document.querySelectorAll('.tog').forEach(t => t.classList.toggle('on', !!S[t.dataset.t]));
+  document.documentElement.classList.toggle('night', !!S.night);
+  readColors(); cardKey = '';
+  document.querySelector('meta[name=theme-color]').content = C.bg;
+  if (AND) AND.keepScreenOn(!!S.keepOn);
+  else if (S.keepOn && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => wakeLock = l).catch(() => {});
+  else if (wakeLock) { wakeLock.release(); wakeLock = null; }
+  $('declIn').value = S.decl ?? '';
+  $('qnhIn').value = S.qnh != 1013.25 ? S.qnh : '';
+  $('declHelp').textContent = st.decl != null ? 'Automatic: ' + Math.abs(st.decl).toFixed(1) + '°' + (st.decl >= 0 ? 'E' : 'W') + ' from the World Magnetic Model.' : 'Only used when automatic value is unavailable. East +, west −.';
+  renderAll();
+}
+let wakeLock = null;
+document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[seg.dataset.k] = b.dataset.o; saveS(); syncSettings(); }));
+document.querySelectorAll('.tog').forEach(t => t.addEventListener('click', () => { S[t.dataset.t] = !S[t.dataset.t]; saveS(); syncSettings(); }));
+$('declIn').addEventListener('change', e => { const v = e.target.value.trim(); S.decl = v === '' || isNaN(+v) ? null : Math.max(-60, Math.min(60, +v)); saveS(); syncSettings(); });
+$('qnhIn').addEventListener('change', e => { const v = +e.target.value; S.qnh = v > 850 && v < 1100 ? v : 1013.25; saveS(); syncSettings(); });
+
+// ---------- views ----------
+let curView = 'compass';
+function show(v) {
+  curView = v;
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  renderAll();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+function renderAll() { renderCompass(); renderLoc(); renderSky(); renderWp(); renderTrip(); }
+
+// ---------- loops ----------
+function frame() {
+  stepHeading();
+  if (curView === 'compass') drawDial();
+  requestAnimationFrame(frame);
+}
+setInterval(() => {
+  renderFix();
+  if (curView === 'compass') renderCompass();
+  else if (curView === 'loc') renderLoc();
+  else if (curView === 'wp') renderWp();
+  else if (curView === 'trip') renderTrip();
+  else if (curView === 'sky' && st.skyTrackUp) renderSky();
+  if (trip.on && Date.now() - tripSaveT > 15000) { store.set('trip', trip); tripSaveT = Date.now(); }
+}, 250);
+document.addEventListener('visibilitychange', () => { if (document.hidden) store.set('trip', trip); });
+window.addEventListener('resize', () => { cardKey = ''; renderAll(); });
+
+window.__t = { toUTM, toMGRS, parseCoord, coordLines, SUN, distance, bearing };
+// ---------- boot ----------
+readColors(); syncSettings();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cardKey = ''; renderAll(); });
+requestAnimationFrame(frame);
+if (DEMO) startDemo();
+else if (!AND) {
+  if (store.get('webStarted', false)) startWeb();
+  else { $('onboard').classList.add('on'); }
+  $('startBtn').onclick = () => { store.set('webStarted', true); $('onboard').classList.remove('on'); startWeb(); };
+  if (!window.isSecureContext) $('obNote').textContent = 'Open this over https:// — browsers block GPS and compass on plain http.';
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+}
+</script>
+</body>
+</html>
