@@ -7,6 +7,7 @@
 - **Build numbers**: each GitHub build gets its own number, so Android treats new APKs as updates.
 - **Permanent signing** once the release key is added to the repository secrets: updates install over the old app.
 - README with screenshots of every theme and tab.
+- **Licensed under GPL v3**, like the other SKIrF projects; third-party notices in `THIRD_PARTY_NOTICES.md`.
 
 ## 27 Nov 2026
 - **Themes**: Classic, Nautical (32-point rose, compass-point readout), Aviation (heading indicator, heading bug, magenta course needle, B612) and Space (sky dome with live sun and moon). Moon direction and height on the Sun & Moon card.

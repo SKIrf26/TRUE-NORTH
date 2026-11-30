@@ -7,6 +7,7 @@
 ![Status](https://img.shields.io/badge/status-Beta%201-ff6a1f)
 ![Android](https://img.shields.io/badge/Android-7.0%2B-3ddc84)
 ![Build](https://github.com/SKIrf26/TRUE-NORTH/actions/workflows/build-apk.yml/badge.svg)
+![Licence](https://img.shields.io/badge/licence-GPL%20v3-green)
 ![Price](https://img.shields.io/badge/free-no%20ads%20%C2%B7%20no%20account%20%C2%B7%20offline-f4f4f4)
 
 **Get it:** [Install page](https://skirf-labs.tech/TRUE-NORTH/) · [Download APK](https://github.com/SKIrf26/TRUE-NORTH/releases/latest/download/TrueNorth.apk) · [Releases](https://github.com/SKIrf26/TRUE-NORTH/releases/latest) · [Changelog](CHANGELOG.md)
@@ -80,6 +81,12 @@ docs/           logo and screenshots
 ```
 
 Building yourself: open `android/` in Android Studio and press Run, or with an Android SDK run `ANDROID_HOME=~/Android/Sdk android/build-apk.sh`.
+
+## Licence
+
+TRUE/NORTH is free software released under the **GNU General Public License v3.0**; see [LICENSE](LICENSE). It comes with **no warranty**. Copyright (C) 2026 SKIrf Labs.
+
+It is built with third-party components under their own licences (BSD, MIT, SIL OFL): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Credits
 - **Created by [SKIrf26](https://github.com/SKIrf26)**: concept, feature direction and design (voice guidance, themes, branding, and what the app should be).
