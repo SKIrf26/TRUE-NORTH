@@ -10,7 +10,9 @@
 ![Licence](https://img.shields.io/badge/licence-GPL%20v3-green)
 ![Price](https://img.shields.io/badge/free-no%20ads%20%C2%B7%20no%20account%20%C2%B7%20offline-f4f4f4)
 
-**Get it:** [Install page](https://skirf-labs.tech/TRUE-NORTH/) · [Download APK](https://github.com/SKIrf26/TRUE-NORTH/releases/latest/download/TrueNorth.apk) · [Releases](https://github.com/SKIrf26/TRUE-NORTH/releases/latest) · [Changelog](CHANGELOG.md)
+### [📲 Install TRUE/NORTH](https://skirf-labs.tech/truenorth/)
+
+**Get it:** [Install page](https://skirf-labs.tech/truenorth/) · [Download APK](https://github.com/SKIrf26/TRUE-NORTH/releases/latest/download/TrueNorth.apk) · [Releases](https://github.com/SKIrf26/TRUE-NORTH/releases/latest) · [Changelog](CHANGELOG.md)
 
 <img src="docs/screenshots/compass-classic.png" width="190" alt="Classic"> <img src="docs/screenshots/compass-nautical.png" width="190" alt="Nautical"> <img src="docs/screenshots/compass-aviation.png" width="190" alt="Aviation"> <img src="docs/screenshots/compass-space.png" width="190" alt="Space">
 
@@ -52,22 +54,17 @@ TRUE/NORTH is a full compass and GPS app that costs nothing, shows no ads, needs
 
 ## Install
 
-1. On your phone, open the **[install page](https://skirf-labs.tech/TRUE-NORTH/)** or **[download the APK](https://github.com/SKIrf26/TRUE-NORTH/releases/latest/download/TrueNorth.apk)** directly.
+1. On your phone, open the **[install page: skirf-labs.tech/truenorth](https://skirf-labs.tech/truenorth/)** or **[download the APK](https://github.com/SKIrf26/TRUE-NORTH/releases/latest/download/TrueNorth.apk)** directly.
 2. Open the download and allow your browser to install unknown apps if asked. Play Protect may ask: **More details › Install anyway**.
 3. Open TRUE/NORTH and allow location. Android 7.0 or newer.
 
 **Updating:** in the app, **Settings › Updates › Check for updates** opens the install page and shows your installed build. Download the newer APK and open it; it installs over the old one and keeps your points and settings.
 
-**No install:** the same app runs in Chrome from the install page's *Open web version* link (⋮ › Install app adds it to the home screen). Browsers can't read satellite or barometer data, so the Sky tab and barometric altitude need the Android app.
+**No install:** the same app also runs in Chrome from `dist/web/` on any HTTPS host (⋮ › Install app adds it to the home screen). Browsers can't read satellite or barometer data, so the Sky tab and barometric altitude need the Android app.
 
 ## How releases work
 
-Every push to `main` runs [`build-apk.yml`](.github/workflows/build-apk.yml), which:
-
-- builds the APK, numbered with the build number (shown in the app and on the install page);
-- signs it with the release key from the repository secrets `TN_KEYSTORE_B64` and `TN_KEYSTORE_PASSWORD` (if they're missing it falls back to a throwaway key and says so);
-- publishes **Releases › latest** with `TrueNorth.apk` and **`TRUE-NORTH-web.zip`**: the install page with that APK already inside, ready to upload as-is to `skirf-labs.tech/TRUE-NORTH/` (HTTPS);
-- also publishes the same page to GitHub Pages when Pages is turned on (Settings › Pages › Source: GitHub Actions).
+Every push to `main` runs [`build-apk.yml`](.github/workflows/build-apk.yml), which builds the APK with its own build number (shown in the app and on the install page), signs it with the release key from the repository secrets `TN_KEYSTORE_B64` and `TN_KEYSTORE_PASSWORD` (falling back to a throwaway key, with a warning, if they're missing), and publishes it as **Releases › latest › `TrueNorth.apk`**. The [install page](https://skirf-labs.tech/truenorth/) always downloads that file, so new builds reach it without re-uploading anything.
 
 ## Folders
 
@@ -75,7 +72,6 @@ Every push to `main` runs [`build-apk.yml`](.github/workflows/build-apk.yml), wh
 android/        native Android app (Java, no libraries): sensors, GNSS satellites, barometer, voice
 www/index.html  the app's interface (python3 build.py <fonts-dir> regenerates the outputs below)
 dist/web/       the interface as an installable web app
-web/            the install & update page (the build adds the APK, version.json and the web app)
 art/            logo and icon sources
 docs/           logo and screenshots
 ```

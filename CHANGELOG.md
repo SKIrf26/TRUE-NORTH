@@ -2,8 +2,8 @@
 
 ## 1.0 Beta 1 · 29 Nov 2026
 - **Renamed to TRUE/NORTH** with a new logo and launcher icon in the SKIrF style (adaptive icon on Android 8+).
-- **Install & update page** (`web/`): download, QR code to open it on a phone, install and update steps, a "newer build on GitHub" notice, and the web version under `app/`. Every build attaches it to the release as `TRUE-NORTH-web.zip`.
-- **Settings › Updates**: shows the installed version and build, and opens the install page.
+- **Install & update page** at [skirf-labs.tech/truenorth](https://skirf-labs.tech/truenorth/): download, QR code, install and update steps, live build details. It always downloads the newest APK from GitHub Releases.
+- **Settings › Updates**: shows the installed version and build, and opens skirf-labs.tech/truenorth.
 - **Build numbers**: each GitHub build gets its own number, so Android treats new APKs as updates.
 - **Permanent signing** once the release key is added to the repository secrets: updates install over the old app.
 - README with screenshots of every theme and tab.

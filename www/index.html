@@ -1394,7 +1394,7 @@ $('declIn').addEventListener('change', e => { const v = e.target.value.trim(); S
 $('qnhIn').addEventListener('change', e => { const v = +e.target.value; S.qnh = v > 850 && v < 1100 ? v : 1013.25; saveS(); syncSettings(); });
 
 // ---------- updates ----------
-const UPDATE_URL = 'https://skirf-labs.tech/TRUE-NORTH/';
+const UPDATE_URL = 'https://skirf-labs.tech/truenorth/';
 const RELEASES_URL = 'https://github.com/SKIrf26/TRUE-NORTH/releases/latest';
 try { const v = AND && AND.appVersion ? AND.appVersion() : ''; $('verTxt').textContent = v ? 'Installed: ' + v : 'Web version'; } catch (e) {}
 $('updBtn').onclick = () => {
