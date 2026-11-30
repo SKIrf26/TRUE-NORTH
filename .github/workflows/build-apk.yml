@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
+  id-token: write
+concurrency: { group: build, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,18 +17,76 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
+
+      - name: Release signing key (from repository secrets, if set)
+        env:
+          TN_KEYSTORE_B64: ${{ secrets.TN_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$TN_KEYSTORE_B64" ]; then
+            echo "$TN_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "TN_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "SIGNED_WITH=release key" >> "$GITHUB_ENV"
+          else
+            echo "::warning::TN_KEYSTORE_B64 secret not set; signing with a throwaway debug key (updates will not install over each other)."
+            echo "SIGNED_WITH=temporary debug key" >> "$GITHUB_ENV"
+          fi
+
       - name: Build
         working-directory: android
+        env:
+          TN_KEYSTORE_PASSWORD: ${{ secrets.TN_KEYSTORE_PASSWORD }}
         run: gradle assembleRelease --no-daemon
-      - name: Rename
-        run: cp android/app/build/outputs/apk/release/*.apk TrueNorth.apk
+
+      - name: Package APK and install page
+        run: |
+          VERSION="1.0 Beta 1"
+          BUILD=$GITHUB_RUN_NUMBER
+          cp android/app/build/outputs/apk/release/*.apk TrueNorth.apk
+          SIZE=$(stat -c %s TrueNorth.apk)
+          rm -rf site && cp -r web site
+          mkdir -p site/android site/app
+          cp TrueNorth.apk site/android/TrueNorth.apk
+          cp -r dist/web/. site/app/
+          printf '{"version":"%s","build":%s,"commit":"%s","date":"%s","apkBytes":%s,"signed":"%s"}\n' \
+            "$VERSION" "$BUILD" "${GITHUB_SHA::7}" "$(date -u +%Y-%m-%d)" "$SIZE" "$SIGNED_WITH" > site/version.json
+          (cd site && zip -qr ../TRUE-NORTH-web.zip .)
+          echo "RELEASE_NAME=TRUE/NORTH $VERSION · build $BUILD" >> "$GITHUB_ENV"
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+
       - uses: actions/upload-artifact@v4
         with: { name: TrueNorth-apk, path: TrueNorth.apk }
+
+      - name: Move the "latest" tag to this commit
+        run: |
+          git tag -f latest
+          git push -f origin latest
+
       - name: Publish to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: True North (latest build)
-          body: Download TrueNorth.apk below and open it on your Android phone.
-          files: TrueNorth.apk
+          name: ${{ env.RELEASE_NAME }}
+          body: |
+            **${{ env.RELEASE_NAME }}** (commit ${{ github.sha }})
+
+            - **TrueNorth.apk**: open on your Android phone to install or update.
+            - **TRUE-NORTH-web.zip**: the install page with this APK inside, ready to upload as-is to a web host (HTTPS).
+
+            Signed with: ${{ env.SIGNED_WITH }}. See [CHANGELOG.md](https://github.com/SKIrf26/TRUE-NORTH/blob/main/CHANGELOG.md).
+          files: |
+            TrueNorth.apk
+            TRUE-NORTH-web.zip
           make_latest: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+
+  pages:
+    # Publishes the install page to GitHub Pages. Needs Settings -> Pages -> Source: GitHub Actions (one time).
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

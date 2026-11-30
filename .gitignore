@@ -4,3 +4,7 @@ android/.gradle/
 android/local.properties
 *.keystore
 .idea/
+*.jks
+*.p12
+TRUE-NORTH-signing-key*
+site/

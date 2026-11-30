@@ -1,4 +1,10 @@
 plugins { id 'com.android.application' }
+
+// Version: name is set here, build number comes from the GitHub Actions run (1 for local builds).
+def tnVersionName = '1.0 Beta 1'
+def tnBuild = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+def ks = System.getenv('TN_KEYSTORE_FILE')
+
 android {
     namespace 'com.truenorth.compass'
     compileSdk 34
@@ -6,11 +12,25 @@ android {
         applicationId 'com.truenorth.compass'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode tnBuild
+        versionName "${tnVersionName} (build ${tnBuild})"
+    }
+    signingConfigs {
+        release {
+            // Permanent release key, supplied by CI from repository secrets.
+            if (ks && file(ks).exists()) {
+                storeFile file(ks)
+                storePassword System.getenv('TN_KEYSTORE_PASSWORD')
+                keyAlias 'truenorth'
+                keyPassword System.getenv('TN_KEYSTORE_PASSWORD')
+            }
+        }
     }
     buildTypes {
-        release { minifyEnabled false; signingConfig signingConfigs.debug }
+        release {
+            minifyEnabled false
+            signingConfig (ks && file(ks).exists()) ? signingConfigs.release : signingConfigs.debug
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }

@@ -40,7 +40,7 @@ import android.webkit.WebViewClient;
 import java.util.Locale;
 
 /**
- * True North — native shell.
+ * TRUE/NORTH — native shell.
  * Reads the rotation-vector / magnetometer / barometer sensors and GNSS
  * (location + per-satellite status), and streams them to the UI in assets/index.html.
  */
@@ -368,6 +368,17 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         @JavascriptInterface public boolean isNative() { return true; }
 
         @JavascriptInterface public boolean canSpeak() { return ttsReady; }
+
+        @JavascriptInterface public String appVersion() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (Exception e) { return ""; }
+        }
+
+        @JavascriptInterface public void openUrl(final String url) {
+            ui.post(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+            });
+        }
 
         @JavascriptInterface public void speak(final String text) { ui.post(() -> speakNow(text)); }
 

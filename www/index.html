@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<title>True North</title>
+<title>TRUE/NORTH</title>
 <style>
 /*@FONTS@*/
 :root{
@@ -213,7 +213,7 @@ label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;color:
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M12 3.5l3.2 8.5H8.8z" fill="var(--acc)"/><path d="M12 20.5l-3.2-8.5h6.4z" fill="currentColor" opacity=".55"/></svg>True North</div>
+  <div class="brand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M12 3.5l3.2 8.5H8.8z" fill="var(--acc)"/><path d="M12 20.5l-3.2-8.5h6.4z" fill="currentColor" opacity=".55"/></svg><span>TRUE<b style="color:var(--acc)">/NORTH</b></span></div>
   <div class="fix" id="fixChip"><span class="dot" id="fixDot"></span><span id="fixTxt">No fix</span></div>
   <button class="icon-btn" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -376,7 +376,8 @@ label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;color:
   <div class="set"><div class="lbl"><b>Haptic ticks</b><span>Buzz when passing N, E, S, W</span></div><button class="tog" data-t="haptic" aria-label="Haptic ticks"></button></div>
   <div class="set" style="flex-wrap:wrap"><div class="lbl"><b>Manual declination</b><span id="declHelp">Only used when automatic value is unavailable. East +, west −.</span></div><input type="number" id="declIn" step="0.1" placeholder="auto" style="width:110px"></div>
   <div class="set"><div class="lbl"><b>Sea-level pressure</b><span>For barometric altitude (hPa). Default 1013.25</span></div><input type="number" id="qnhIn" step="0.1" placeholder="1013.25" style="width:110px"></div>
-  <div class="credit">True North · free, offline, no ads, no tracking. Everything stays on your phone.<br>Created by <b>SKIrf26</b> (concept &amp; direction) · built with Claude.</div>
+  <div class="set" style="flex-wrap:wrap"><div class="lbl"><b>Updates</b><span id="verTxt">Web version</span></div><button class="btn sm cy" id="updBtn">Check for updates</button></div>
+  <div class="credit">TRUE/NORTH by SKIrF · free, offline, no ads, no tracking. Everything stays on your phone.<br>Created by <b>SKIrf26</b> (concept &amp; direction) · built with Claude.</div>
 </div>
 
 <div class="sheet" id="wpSheet">
@@ -394,7 +395,7 @@ label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;color:
 
 <div class="onboard" id="onboard">
   <svg viewBox="0 0 24 24" width="88" height="88"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><path d="M12 3.5l3.2 8.5H8.8z" fill="var(--acc)"/><path d="M12 20.5l-3.2-8.5h6.4z" fill="currentColor" opacity=".55"/></svg>
-  <h1>TRUE NORTH</h1>
+  <h1>TRUE<span style="color:var(--acc)">/NORTH</span></h1>
   <p>Compass, GPS, satellites, waypoints and a trip computer. Free, offline, private.</p>
   <button class="btn pri" id="startBtn" style="margin-top:18px;min-width:240px">Enable compass &amp; GPS</button>
   <p style="font-size:14px;margin-top:16px" id="obNote">Your browser will ask for location and motion access.</p>
@@ -1161,7 +1162,7 @@ function renderWp() {
   if (curView !== 'wp') return;
   const box = $('wpList');
   if (!waypoints.length) {
-    box.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><div style="font-size:18px;color:var(--ink);font-weight:700">No saved points yet</div><div>Mark your car, camp or trailhead and True North will point you back to it.</div></div>`;
+    box.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><div style="font-size:18px;color:var(--ink);font-weight:700">No saved points yet</div><div>Mark your car, camp or trailhead and TRUE/NORTH will point you back to it.</div></div>`;
     return;
   }
   const h = dispHeading();
@@ -1391,6 +1392,16 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e
 document.querySelectorAll('.tog').forEach(t => t.addEventListener('click', () => { S[t.dataset.t] = !S[t.dataset.t]; saveS(); syncSettings(); }));
 $('declIn').addEventListener('change', e => { const v = e.target.value.trim(); S.decl = v === '' || isNaN(+v) ? null : Math.max(-60, Math.min(60, +v)); saveS(); syncSettings(); });
 $('qnhIn').addEventListener('change', e => { const v = +e.target.value; S.qnh = v > 850 && v < 1100 ? v : 1013.25; saveS(); syncSettings(); });
+
+// ---------- updates ----------
+const UPDATE_URL = 'https://skirf-labs.tech/TRUE-NORTH/';
+const RELEASES_URL = 'https://github.com/SKIrf26/TRUE-NORTH/releases/latest';
+try { const v = AND && AND.appVersion ? AND.appVersion() : ''; $('verTxt').textContent = v ? 'Installed: ' + v : 'Web version'; } catch (e) {}
+$('updBtn').onclick = () => {
+  if (AND && AND.openUrl) AND.openUrl(UPDATE_URL);
+  else window.open(UPDATE_URL, '_blank');
+  toast('Opening the TRUE/NORTH install page', 'GitHub', () => AND && AND.openUrl ? AND.openUrl(RELEASES_URL) : window.open(RELEASES_URL, '_blank'));
+};
 
 // ---------- views ----------
 let curView = 'compass';
